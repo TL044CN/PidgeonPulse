@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="PigeonPulse" tests="4" failures="2" errors="1" time="0.000012">
+  <testsuite name="report" tests="4" failures="2" errors="1" time="0.000012">
+    <testcase classname="report" name="wrongValue" time="0.000012">
+      <failure message="ASSERT_EQ(pigeons.size(), 3)">File: failing.cpp:8
+ASSERT_EQ(pigeons.size(), 3)
+left: 2
+right: 3
+
+</failure>
+    </testcase>
+    <testcase classname="report" name="severalFailures" time="0.000012">
+      <failure message="the loft is empty">File: failing.cpp:12
+
+File: failing.cpp:13
+the loft is empty
+
+</failure>
+    </testcase>
+    <testcase classname="report" name="unexpectedException" time="0.000012">
+      <error message="an exception left run()">an exception left run()
+Exception: the hawk arrived
+
+</error>
+    </testcase>
+    <testcase classname="report" name="passes" time="0.000012"/>
+  </testsuite>
+</testsuites>

@@ -27,6 +27,7 @@ namespace PigeonPulse {
 class TestController : Singleton<TestController> {
 private:
     std::vector<std::unique_ptr<TestCollection>> mTestCollections;
+    std::vector<std::string> mFilter;
 
     friend Singleton<TestController>;
     TestController() = default;
@@ -51,6 +52,27 @@ public:
      * @return std::string the report
      */
     static std::string generateReport();
+
+    /**
+     * @brief Make a JUnit XML report of the selected tests, running pending tests first
+     *
+     * @return std::string the XML document
+     */
+    static std::string generateJUnitReport();
+
+    /**
+     * @brief Select tests by name in all collections, also in collections that are added later
+     *
+     * @param patterns see TestCollection::setFilter()
+     */
+    static void setFilter(const std::vector<std::string>& patterns);
+
+    /**
+     * @brief Get the full names, "collection.name", of the selected tests
+     *
+     * @return std::vector<std::string> the names, in the order of the collections
+     */
+    static std::vector<std::string> selectedTestNames();
 
     /**
      * @brief Get the number of tests that have run and failed, over all collections

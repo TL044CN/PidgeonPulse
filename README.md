@@ -58,7 +58,15 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-The guides in `docs/` describe fixtures, all assertions, the report and your own `main()`.
+## Command Line
+
+```sh
+./my_tests --list                        # print the test names
+./my_tests --filter 'Flock.*'            # run some tests
+./my_tests --junit reports/tests.xml     # also write a JUnit XML report
+```
+
+The guides in `docs/` describe fixtures, all assertions, the options, the reports and your own `main()`.
 
 # Install
 

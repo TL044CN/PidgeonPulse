@@ -9,12 +9,18 @@ add_executable(PigeonPulse_example_custom_main custom_main.cpp)
 target_link_libraries(PigeonPulse_example_custom_main PRIVATE PigeonPulse::PigeonPulse)
 add_test(NAME example_custom_main COMMAND PigeonPulse_example_custom_main)
 
+add_executable(PigeonPulse_example_runner_main runner_main.cpp)
+target_link_libraries(PigeonPulse_example_runner_main PRIVATE PigeonPulse::PigeonPulse)
+add_test(NAME example_runner_main COMMAND PigeonPulse_example_runner_main --filter service.*)
+
 # The report in the guide has to be the report which this program prints
 add_executable(PigeonPulse_example_failing failing.cpp)
 target_link_libraries(PigeonPulse_example_failing PRIVATE PigeonPulse::Main)
 add_test(NAME example_report
     COMMAND ${CMAKE_COMMAND} -DPROGRAM=$<TARGET_FILE:PigeonPulse_example_failing>
-            -DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/failing_report.txt -P ${CMAKE_CURRENT_SOURCE_DIR}/check_report.cmake
+            -DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/failing_report.txt
+            -DEXPECTED_XML=${CMAKE_CURRENT_SOURCE_DIR}/failing_report.xml
+            -DXML=${CMAKE_CURRENT_BINARY_DIR}/failing_report.xml -P ${CMAKE_CURRENT_SOURCE_DIR}/check_report.cmake
 )
 
 add_test(NAME readme_examples

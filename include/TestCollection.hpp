@@ -27,6 +27,9 @@ private:
     std::vector<Testable*> mTests;
     std::vector<std::unique_ptr<Testable>> mOwnedTests;
     std::string mTestCollectionName;
+    std::vector<std::string> mFilter;
+
+    bool isSelected(const Testable& test) const;
 
 protected:
     /**
@@ -64,7 +67,7 @@ public:
     void addOwnedTest(std::unique_ptr<Testable> test);
 
     /**
-     * @brief Run all tests in the collection that have no result yet, in the order they were added
+     * @brief Run all selected tests that have no result yet, in the order they were added
      */
     void runTests();
 
@@ -76,7 +79,23 @@ public:
     std::string generateReport();
 
     /**
-     * @brief Get the number of tests that have run and failed
+     * @brief Select tests by name. Only selected tests run, count and show in reports.
+     *
+     * A pattern is compared with "collection.name". * stands for any text and ? for one character.
+     *
+     * @param patterns a test is selected if one pattern matches, an empty list selects all tests
+     */
+    void setFilter(std::vector<std::string> patterns);
+
+    /**
+     * @brief Get the tests which the filter selects
+     *
+     * @return std::vector<const Testable*> the tests, in the order they were added
+     */
+    std::vector<const Testable*> selectedTests() const;
+
+    /**
+     * @brief Get the number of selected tests that have run and failed
      *
      * @return std::size_t the number of failed tests
      */

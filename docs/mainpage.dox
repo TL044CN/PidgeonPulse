@@ -17,7 +17,7 @@
  * - **[Getting Started](@ref pigeonpulse_guide_getting_started_page)** - a complete project from zero
  * - **[Writing Tests](@ref pigeonpulse_guide_writing_tests_page)** - tests, fixtures and classes
  * - **[Assertions](@ref pigeonpulse_guide_assertions_page)** - check values and exceptions
- * - **[Running Tests](@ref pigeonpulse_guide_running_page)** - the report, the exit code and your own main
+ * - **[Running Tests](@ref pigeonpulse_guide_running_page)** - options, reports, JUnit XML and your own main
  * - **[Build System](@ref pigeonpulse_guide_buildsystem_page)** - targets and options
  * - **[Versioning](@ref pigeonpulse_guide_versioning_page)** - the version number and tags
  *

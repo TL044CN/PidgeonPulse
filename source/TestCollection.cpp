@@ -1,7 +1,8 @@
 #include "TestCollection.hpp"
 
+#include "Report.hpp"
+
 #include <algorithm>
-#include <ranges>
 #include <stdexcept>
 #include <utility>
 
@@ -12,22 +13,9 @@ TestCollection::TestCollection(std::string name) : mTestCollectionName(std::move
 std::string TestCollection::createFailReport(Testable* test) {
     std::string report = "\tTest failed: " + test->getName() + "\n";
 
-    for (auto& failInfo : test->getFailInfos()) {
-        if (failInfo.location.line() != 0) {
-            report += std::string("\t File: ") + failInfo.location.file_name() + ":"
-                      + std::to_string(failInfo.location.line()) + "\n";
-        }
-        for (const auto line : std::views::split(failInfo.message, '\n')) {
-            if (!failInfo.message.empty()) report += "\t " + std::string(line.begin(), line.end()) + "\n";
-        }
-        if (failInfo.exception) {
-            try {
-                std::rethrow_exception(failInfo.exception);
-            } catch (const std::exception& e) {
-                report += std::string("\t Exception: ") + e.what() + "\n";
-            } catch (...) {
-                report += "\t Exception: Unknown exception\n";
-            }
+    for (const auto& failInfo : test->getFailInfos()) {
+        for (const auto& line : detail::describeFailure(failInfo)) {
+            report += "\t " + line + "\n";
         }
         report += "\n";
     }
@@ -47,17 +35,63 @@ void TestCollection::addOwnedTest(std::unique_ptr<Testable> test) {
     mOwnedTests.push_back(std::move(test));
 }
 
+namespace {
+
+/** @brief Match a text against a pattern, in which * stands for any text and ? for one character */
+bool matches(std::string_view pattern, std::string_view text) {
+    std::size_t p = 0;
+    std::size_t t = 0;
+    std::size_t star = std::string_view::npos;
+    std::size_t retry = 0;
+    while (t < text.size()) {
+        if (p < pattern.size() && pattern[p] == '*') {
+            star = p++;
+            retry = t;
+        } else if (p < pattern.size() && (pattern[p] == '?' || pattern[p] == text[t])) {
+            ++p;
+            ++t;
+        } else if (star != std::string_view::npos) {
+            p = star + 1;
+            t = ++retry;
+        } else {
+            return false;
+        }
+    }
+    while (p < pattern.size() && pattern[p] == '*') {
+        ++p;
+    }
+    return p == pattern.size();
+}
+
+} // namespace
+
+bool TestCollection::isSelected(const Testable& test) const {
+    if (mFilter.empty()) return true;
+    const std::string fullName = mTestCollectionName + "." + test.getName();
+    return std::ranges::any_of(mFilter, [&](const std::string& pattern) { return matches(pattern, fullName); });
+}
+
+void TestCollection::setFilter(std::vector<std::string> patterns) { mFilter = std::move(patterns); }
+
+std::vector<const Testable*> TestCollection::selectedTests() const {
+    std::vector<const Testable*> selected;
+    for (const auto* test : mTests) {
+        if (isSelected(*test)) selected.push_back(test);
+    }
+    return selected;
+}
+
 void TestCollection::runTests() {
     for (auto* test : mTests) {
-        if (!test->resultReady()) {
+        if (isSelected(*test) && !test->resultReady()) {
             (*test)();
         }
     }
 }
 
 std::size_t TestCollection::failedCount() const {
-    return static_cast<std::size_t>(
-        std::ranges::count_if(mTests, [](const Testable* test) { return test->resultReady() && !test->getResult(); }));
+    return static_cast<std::size_t>(std::ranges::count_if(
+        selectedTests(), [](const Testable* test) { return test->resultReady() && !test->getResult(); }));
 }
 
 std::string TestCollection::generateReport() {
@@ -65,13 +99,16 @@ std::string TestCollection::generateReport() {
 
     std::string report = "Test Collection: " + mTestCollectionName + "\n";
 
+    std::size_t count = 0;
     for (auto* test : mTests) {
+        if (!isSelected(*test)) continue;
+        count++;
         if (!test->getResult()) {
             report += createFailReport(test);
         }
     }
 
-    report += "Stats: failed " + std::to_string(failedCount()) + " of " + std::to_string(mTests.size()) + " tests\n";
+    report += "Stats: failed " + std::to_string(failedCount()) + " of " + std::to_string(count) + " tests\n";
 
     return report;
 }
