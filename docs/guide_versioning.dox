@@ -12,7 +12,7 @@
  *
  * | Part | Source |
  * |---|---|
- * | MAJOR and MINOR | The newest tag on the first-parent line of the current commit, for example `v4.2` or `4.2`. |
+ * | MAJOR and MINOR | The newest tag on the first-parent line of the current commit, for example `v4.2` or `4.2`. Use the same spelling for all tags. |
  * | PATCH | The number of commits on the first-parent line since that tag. |
  *
  * If there is no tag, the version is `4.3.<number of commits>`.
@@ -22,8 +22,8 @@
  * Make an annotated tag on the main branch. Then configure the project again.
  *
  * @code{.sh}
- * git tag -a 4.4 -m "Release 4.4"
- * git push origin 4.4
+ * git tag -a v4.4 -m "Release 4.4"
+ * git push origin v4.4
  * cmake -B build
  * @endcode
  *

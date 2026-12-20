@@ -17,7 +17,7 @@ include(FetchContent)
 FetchContent_Declare(
     PigeonPulse
     GIT_REPOSITORY https://github.com/tl044cn/PigeonPulse.git
-    GIT_TAG 4.3
+    GIT_TAG v4.3
     # search the system for an installed version 4.3 first, and only download if there is none
     FIND_PACKAGE_ARGS 4.3 CONFIG
 )
