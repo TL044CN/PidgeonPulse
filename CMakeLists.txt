@@ -1,18 +1,45 @@
 cmake_minimum_required(VERSION 3.21)
 
+include(cmake/version.cmake)
+
 project(PigeonPulse
-    VERSION 4.1.0
+    VERSION ${PROJECT_VERSION}
     DESCRIPTION "Unit Test Library"
     LANGUAGES CXX
 )
 
 option(PIGEON_PULSE_BUILD_TESTS "Build the tests of PigeonPulse itself" ${PROJECT_IS_TOP_LEVEL})
+option(PIGEON_PULSE_BUILD_DOCS "Add the 'docs' target of PigeonPulse" ${PROJECT_IS_TOP_LEVEL})
+option(BUILD_DOCS_ONLY "Configure only the documentation target" OFF)
 option(PIGEON_PULSE_COVERAGE "Instrument PigeonPulse for coverage and add a 'coverage' target" OFF)
+
+if(PIGEON_PULSE_BUILD_DOCS)
+    include(cmake/doxygen.cmake)
+    add_doxygen_input(
+        include
+        source
+        docs/mainpage.dox
+        docs/guides.dox
+        docs/guide_buildsystem.dox
+        docs/guide_writing_tests.dox
+        docs/guide_assertions.dox
+        docs/guide_versioning.dox
+    )
+    finalize_doxygen_input()
+endif()
+
+# BUILD_DOCS_ONLY has no effect when PigeonPulse is part of another project
+if(BUILD_DOCS_ONLY AND PROJECT_IS_TOP_LEVEL)
+    return()
+endif()
+
+configure_file(source/Version.cpp.in "${CMAKE_CURRENT_BINARY_DIR}/generated/Version.cpp" @ONLY)
 
 add_library(PigeonPulse
     source/Testable.cpp
     source/TestCollection.cpp
     source/TestController.cpp
+    "${CMAKE_CURRENT_BINARY_DIR}/generated/Version.cpp"
 )
 add_library(PigeonPulse::PigeonPulse ALIAS PigeonPulse)
 target_compile_features(PigeonPulse PUBLIC cxx_std_20)

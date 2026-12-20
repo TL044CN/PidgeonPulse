@@ -1,0 +1,31 @@
+/**
+ * @file guide_assertions.dox
+ * @brief Guide on assertions
+ */
+
+/**
+ * @page pigeonpulse_guide_assertions_page Assertions
+ * @tableofcontents
+ *
+ * @section pigeonpulse_guide_assertions_page_list List
+ * Call these functions from a test.
+ *
+ * | Function | The test fails if |
+ * |---|---|
+ * | `assert_true(condition)` | The condition is false. |
+ * | `assert_false(condition)` | The condition is true. |
+ * | `assert_eq(a, b)` | The values are not equal. |
+ * | `assert_ne(a, b)` | The values are equal. |
+ * | `assert_throw<Ex>(function)` | The function does not throw `Ex`. |
+ * | `assert_any_throw(function)` | The function does not throw. |
+ * | `assert_no_throw(function)` | The function throws. |
+ * | `fail()` | Always. |
+ *
+ * The two values of `assert_eq` and `assert_ne` must have the same type.
+ *
+ * @section pigeonpulse_guide_assertions_page_fatal Fatal Failures
+ * A failed assertion stops the current step. `fail()` does not stop it. Use `fail(true)` to stop.
+ *
+ * @warning A `catch (...)` block in your test also catches the signal that stops the step.
+ * The failure stays recorded.
+ */

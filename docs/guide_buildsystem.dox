@@ -1,0 +1,39 @@
+/**
+ * @file guide_buildsystem.dox
+ * @brief Guide on the build system
+ */
+
+/**
+ * @page pigeonpulse_guide_buildsystem_page Build System
+ * @tableofcontents
+ *
+ * @section pigeonpulse_guide_buildsystem_page_use Use the Library
+ * You need C++20 and CMake 3.21. Add the repository as a subdirectory, for example as a Git submodule.
+ *
+ * | Target | Contents |
+ * |---|---|
+ * | `PigeonPulse::PigeonPulse` | The library. |
+ * | `PigeonPulse::Main` | The library and a `main()` that runs all registered tests. |
+ *
+ * @section pigeonpulse_guide_buildsystem_page_options Options
+ * | Option | Default | Effect |
+ * |---|---|---|
+ * | `PIGEON_PULSE_BUILD_TESTS` | On at top level | Build the tests of PigeonPulse. |
+ * | `PIGEON_PULSE_BUILD_DOCS` | On at top level | Add the `docs` target. |
+ * | `PIGEON_PULSE_COVERAGE` | Off | Add the `coverage` target. Needs the tests. |
+ * | `BUILD_DOCS_ONLY` | Off | Configure only the documentation. Top level only. |
+ *
+ * @section pigeonpulse_guide_buildsystem_page_tests Test the Library
+ * @code{.sh}
+ * cmake -B build
+ * cmake --build build --parallel
+ * ctest --test-dir build --output-on-failure
+ * @endcode
+ *
+ * @section pigeonpulse_guide_buildsystem_page_docs Build the Documentation
+ * @code{.sh}
+ * cmake -B build-docs -DBUILD_DOCS_ONLY=ON
+ * cmake --build build-docs --target docs
+ * @endcode
+ * The start page is `build-docs/docs/html/index.html`.
+ */

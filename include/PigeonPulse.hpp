@@ -12,6 +12,7 @@
 #include "TestCollection.hpp"
 #include "TestController.hpp"
 #include "Testable.hpp"
+#include "Version.hpp"
 
 /**
  * @brief Main Namespace for the PigeonPulse Library

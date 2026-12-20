@@ -1,4 +1,5 @@
 #include "TestController.hpp"
+#include "Version.hpp"
 
 #include <stdexcept>
 
@@ -19,7 +20,7 @@ void TestController::runTests() {
 
 std::string TestController::generateReport() {
     auto& controller = TestController::getInstance();
-    std::string report = "PigeonPulse Unit Test:\n";
+    std::string report = "PigeonPulse " + cProjectVersion.toString() + " Unit Test:\n";
     for (auto& collection : controller.mTestCollections) {
         report += collection->generateReport();
     }

@@ -1,0 +1,26 @@
+/**
+ * @file mainpage.dox
+ * @brief Main documentation page of PigeonPulse
+ */
+
+/**
+ * @mainpage PigeonPulse: Unit Test Library
+ * **PigeonPulse** is a unit test library in C++20.
+ *
+ * ## Architecture Overview
+ * - A test is a class that derives from PigeonPulse::Testable.
+ * - A PigeonPulse::TestCollection holds tests and runs them one at a time.
+ * - The PigeonPulse::TestController holds all collections and makes the report.
+ *
+ * ## Quick Start
+ * @code{.cmake}
+ * add_subdirectory(vendor/PigeonPulse)
+ * target_link_libraries(my_tests PRIVATE PigeonPulse::Main)
+ * @endcode
+ *
+ * ## Documentation
+ * - **[Build System](@ref pigeonpulse_guide_buildsystem_page)** - add the library to a project
+ * - **[Writing Tests](@ref pigeonpulse_guide_writing_tests_page)** - make, register and run tests
+ * - **[Assertions](@ref pigeonpulse_guide_assertions_page)** - check values and exceptions
+ * - **[Versioning](@ref pigeonpulse_guide_versioning_page)** - the version number and tags
+ */

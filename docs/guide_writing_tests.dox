@@ -1,0 +1,47 @@
+/**
+ * @file guide_writing_tests.dox
+ * @brief Guide on how to write tests
+ */
+
+/**
+ * @page pigeonpulse_guide_writing_tests_page Writing Tests
+ * @tableofcontents
+ *
+ * @section pigeonpulse_guide_writing_tests_page_class Make a Test
+ * Derive a class from PigeonPulse::Testable. Put the test in `run()`.
+ * Override `setup()` and `teardown()` if the test needs them.
+ *
+ * @section pigeonpulse_guide_writing_tests_page_register Register a Test
+ * Add the test to a collection before `main()` starts.
+ *
+ * @code{.cpp}
+ * #include "PigeonPulse.hpp"
+ *
+ * namespace {
+ *
+ * struct Addition : PigeonPulse::Testable {
+ *     Addition() : Testable("addition") {}
+ *     void run() override { assert_eq(1 + 1, 2); }
+ * } addition;
+ *
+ * const bool registered = [] {
+ *     PigeonPulse::TestController::addTestCollection("math").addTest(&addition);
+ *     return true;
+ * }();
+ *
+ * } // namespace
+ * @endcode
+ *
+ * @note The collection does not own the test. The test must live longer than the collection.
+ *
+ * @section pigeonpulse_guide_writing_tests_page_run Run Order
+ * Tests run one at a time, in the order you add them. Each test runs these steps:
+ * -# `setup()`
+ * -# `run()`, only if `setup()` finished
+ * -# `teardown()`, always
+ *
+ * An exception from a step makes the test fail. The other tests still run.
+ *
+ * @section pigeonpulse_guide_writing_tests_page_result Result
+ * `PigeonPulse::Main` prints the report. The exit code is not zero if a test failed.
+ */

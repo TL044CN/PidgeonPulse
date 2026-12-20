@@ -49,6 +49,15 @@ const bool registered = [] {
 } // namespace
 ```
 
+# Documentation
+
+```sh
+cmake -B build-docs -DBUILD_DOCS_ONLY=ON
+cmake --build build-docs --target docs
+```
+
+The start page is `build-docs/docs/html/index.html`.
+
 # Working on Pigeon Pulse
 
 ```sh

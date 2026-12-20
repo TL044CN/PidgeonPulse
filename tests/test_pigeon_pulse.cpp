@@ -215,3 +215,9 @@ TEST_CASE("the controller counts failures of all collections", "[controller]") {
     CHECK(TestController::getTestCollection("a").failedCount() == 1);
     CHECK_THROWS_AS(TestController::getTestCollection("missing"), std::runtime_error);
 }
+
+TEST_CASE("the version is readable and part of the report", "[version]") {
+    const PigeonPulse::Version version{4, 1, 3, "abc"};
+    CHECK(version.toString() == "4.1.3");
+    CHECK(TestController::generateReport().find(PigeonPulse::cProjectVersion.toString()) != std::string::npos);
+}
