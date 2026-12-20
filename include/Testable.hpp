@@ -45,7 +45,7 @@ public:
      * Contains where the failure was detected and, if one was thrown, the exception.
      */
     struct FailInfo {
-        std::source_location location; ///< Where the failure was detected.
+        std::source_location location; ///< Where the failure was detected, line 0 if that is not known.
         std::exception_ptr exception;  ///< The exception, or null.
         std::string message;           ///< What failed, can have more than one line.
     };
@@ -72,10 +72,10 @@ private:
      * @brief Call one stage of the test and record everything it throws.
      *
      * @param stage the member function to call
-     * @param location the location to report for an escaped exception
+     * @param name name of the stage, for the report
      * @return true the stage ran to its end
      */
-    bool runStage(void (Testable::*stage)(), const std::source_location& location);
+    bool runStage(void (Testable::*stage)(), std::string_view name);
 
     /**
      * @brief Put the source text of an assertion in front of the details of its failure.

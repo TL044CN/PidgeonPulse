@@ -13,8 +13,10 @@ std::string TestCollection::createFailReport(Testable* test) {
     std::string report = "\tTest failed: " + test->getName() + "\n";
 
     for (auto& failInfo : test->getFailInfos()) {
-        report += std::string("\t File: ") + failInfo.location.file_name() + ":"
-                  + std::to_string(failInfo.location.line()) + "\n";
+        if (failInfo.location.line() != 0) {
+            report += std::string("\t File: ") + failInfo.location.file_name() + ":"
+                      + std::to_string(failInfo.location.line()) + "\n";
+        }
         for (const auto line : std::views::split(failInfo.message, '\n')) {
             if (!failInfo.message.empty()) report += "\t " + std::string(line.begin(), line.end()) + "\n";
         }

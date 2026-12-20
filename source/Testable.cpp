@@ -67,14 +67,15 @@ std::vector<Testable::FailInfo> Testable::getFailInfos() const { return mFailInf
 
 std::string Testable::getName() const { return mTestName; }
 
-bool Testable::runStage(void (Testable::*stage)(), const std::source_location& location) {
+bool Testable::runStage(void (Testable::*stage)(), std::string_view name) {
     try {
         (this->*stage)();
         return true;
     } catch (const AbortTest&) {
         // the failure has been recorded already
     } catch (...) {
-        failWithException(std::current_exception(), false, location);
+        failWithException(std::current_exception(), false, std::source_location{},
+                          "an exception left " + std::string(name) + "()");
     }
     return false;
 }
@@ -85,13 +86,13 @@ void Testable::operator()() {
     mThrewException = false;
     mFailInfos.clear();
 
-    const bool isSetUp = runStage(&Testable::setup, std::source_location::current());
+    const bool isSetUp = runStage(&Testable::setup, "setup");
     mStartTime = std::chrono::steady_clock::now();
     if (isSetUp) {
-        runStage(&Testable::run, std::source_location::current());
+        runStage(&Testable::run, "run");
     }
     mEndTime = std::chrono::steady_clock::now();
-    runStage(&Testable::teardown, std::source_location::current());
+    runStage(&Testable::teardown, "teardown");
 
     mResultReady = true;
 }
