@@ -74,6 +74,12 @@ std::optional<Options> parse(int argc, const char* const* argv, std::ostream& er
     return options;
 }
 
+/** @brief Delete the report of an earlier run, so that nobody takes it for the report of this run */
+void removeOldReport(const std::filesystem::path& file) {
+    std::error_code ignored; // writing the file later reports the problem
+    if (std::filesystem::is_regular_file(file, ignored)) std::filesystem::remove(file, ignored);
+}
+
 bool writeFile(const std::filesystem::path& file, const std::string& content) {
     std::error_code ignored; // opening the file reports the problem
     if (file.has_parent_path()) std::filesystem::create_directories(file.parent_path(), ignored);
@@ -99,6 +105,8 @@ int runMain(int argc, const char* const* argv, std::ostream& out, std::ostream& 
         out << "PigeonPulse " << cProjectVersion.toString() << "\n";
         return cPassed;
     }
+
+    if (!options->list && !options->junitFile.empty()) removeOldReport(options->junitFile);
 
     TestController::setFilter(options->filter);
     const auto names = TestController::selectedTestNames();

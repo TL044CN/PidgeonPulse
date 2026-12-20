@@ -64,7 +64,10 @@
  *
  * @section pigeonpulse_guide_running_page_junit JUnit XML Report
  * Many tools read the JUnit XML format. `--junit <file>` writes it. The missing directories of
- * the path are made, and an existing file is replaced. The text report still goes to the output.
+ * the path are made. The text report still goes to the output.
+ *
+ * The program deletes an existing file before it runs the tests. A file that exists after a run
+ * is from that run. `--help`, `--list`, `--version` and wrong arguments do not touch the file.
  *
  * For the program above, the file contains this:
  *

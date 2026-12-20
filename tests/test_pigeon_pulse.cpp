@@ -483,3 +483,29 @@ TEST_CASE("the command line selects, lists and reports", "[runner]") {
     }
     TestController::setFilter({});
 }
+
+TEST_CASE("an error reports the message of the exception, not of an earlier assertion", "[runner]") {
+    Probe probe("broken");
+    probe.onRun = [](Probe& p) { p.assertTrue(false); };
+    probe.onTeardown = [](Probe&) { throwError(); };
+    TestController::addTestCollection("errors").addTest(&probe);
+    TestController::setFilter({"errors.*"});
+
+    const auto xml = TestController::generateJUnitReport();
+
+    CHECK(xml.find("<error message=\"an exception left teardown()\">") != std::string::npos);
+    TestController::setFilter({});
+}
+
+TEST_CASE("a run without tests does not leave an old JUnit report", "[runner]") {
+    const auto file = std::filesystem::temp_directory_path() / "pigeon_pulse_old_report.xml";
+    std::ofstream(file) << "old";
+    const std::string path = file.string();
+    const char* arguments[] = {"tests", "--filter", "no.such.test", "--junit", path.c_str()};
+    std::ostringstream out;
+    std::ostringstream err;
+
+    CHECK(PigeonPulse::runMain(5, arguments, out, err) == 2);
+    CHECK_FALSE(std::filesystem::exists(file));
+    TestController::setFilter({});
+}

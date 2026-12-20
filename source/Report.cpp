@@ -61,9 +61,9 @@ XmlElement testCase(const Testable& test, const std::string& collection, Totals&
             details += line + "\n";
         }
         details += "\n";
-        // the summary is the first line which is not the location
+        // the summary is the first line which is not the location, of a failure which fits the element
         const std::size_t summary = failInfo.location.line() != 0 ? 1 : 0;
-        if (message.empty() && lines.size() > summary) message = lines[summary];
+        if (message.empty() && isError(failInfo) == hasError && lines.size() > summary) message = lines[summary];
     }
 
     XmlElement problem(hasError ? "error" : "failure");

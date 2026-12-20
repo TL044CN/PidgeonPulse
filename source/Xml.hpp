@@ -32,6 +32,12 @@ std::string escapeXml(std::string_view text, bool inAttribute = false);
  * @brief An XML element with attributes, and either text or child elements
  */
 class XmlElement {
+private:
+    std::string mName;
+    std::vector<std::pair<std::string, std::string>> mAttributes;
+    std::string mText;
+    std::vector<XmlElement> mChildren;
+
 public:
     /// @brief Make an element with this tag name.
     explicit XmlElement(std::string name) : mName(std::move(name)) {}
@@ -49,12 +55,6 @@ public:
 
     /// @brief Make the XML text of this element and its children, indented by two spaces per level.
     std::string toString(std::size_t depth = 0) const;
-
-private:
-    std::string mName;
-    std::vector<std::pair<std::string, std::string>> mAttributes;
-    std::string mText;
-    std::vector<XmlElement> mChildren;
 };
 
 } // namespace PigeonPulse::detail
