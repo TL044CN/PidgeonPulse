@@ -7,8 +7,10 @@
  * @page pigeonpulse_guides Guides
  *
  * ## Available Guides
- * - @subpage pigeonpulse_guide_buildsystem_page
+ * - @subpage pigeonpulse_guide_getting_started_page
  * - @subpage pigeonpulse_guide_writing_tests_page
  * - @subpage pigeonpulse_guide_assertions_page
+ * - @subpage pigeonpulse_guide_running_page
+ * - @subpage pigeonpulse_guide_buildsystem_page
  * - @subpage pigeonpulse_guide_versioning_page
  */

@@ -42,6 +42,7 @@ struct TestRegistrar {
 
 } // namespace PigeonPulse::detail
 
+/// @brief Implementation of TEST and TEST_F, do not use it directly.
 #define PIGEON_PULSE_TEST_IMPL(base, collection, name)                                                                 \
     namespace {                                                                                                        \
     struct collection##_##name##_Test : base { void run() override; };                                                 \

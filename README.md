@@ -4,50 +4,61 @@ A Simple UnitTesting Framework written in C++ for C++
 
 Needs C++20 and CMake 3.21.
 
-# Adding it to a project
+# Quick Start
 
-Add this repository as a subdirectory (for example as a git submodule):
+Add this repository to your project, for example as a Git submodule in `vendor/PigeonPulse`.
+
+`CMakeLists.txt`:
 
 ```cmake
-add_subdirectory(vendor/PigeonPulse)
+cmake_minimum_required(VERSION 3.21)
+project(my_project LANGUAGES CXX)
 
-add_executable(my_tests my_tests.cpp)
+set(PIGEON_PULSE_DIR vendor/PigeonPulse CACHE PATH "Directory of PigeonPulse")
+add_subdirectory(${PIGEON_PULSE_DIR} pigeonpulse)
+
+add_executable(my_tests tests.cpp)
 target_link_libraries(my_tests PRIVATE PigeonPulse::Main)
 
 enable_testing()
 add_test(NAME my_tests COMMAND my_tests)
 ```
 
-`PigeonPulse::Main` provides a `main()` which runs all registered tests, prints a report and
-returns a non-zero exit code if a test failed. Link `PigeonPulse::PigeonPulse` instead to write
-your own.
-
-# Example Usage
+`tests.cpp`:
 
 ```c++
 #include "PigeonPulse.hpp"
 
 #include <stdexcept>
 #include <string>
+#include <vector>
 
-namespace {
+TEST(strings, parsesNumbers) {
+    ASSERT_EQ(std::stoi("42"), 42);
+    ASSERT_THROW(std::stoi("pigeon"), std::invalid_argument);
+}
 
-struct Parsing : PigeonPulse::Testable {
-    Parsing() : Testable("parsing numbers") {}
+struct Flock : PigeonPulse::Testable {
+    std::vector<std::string> pigeons;
 
-    void run() override {
-        ASSERT_EQ(std::stoi("42"), 42);
-        ASSERT_THROW(std::stoi("pigeon"), std::invalid_argument);
-    }
-} parsing;
+    void setup() override { pigeons = {"Ada", "Grace"}; }
+};
 
-const bool registered = [] {
-    PigeonPulse::TestController::addTestCollection("strings").addTest(&parsing);
-    return true;
-}();
+TEST_F(Flock, hasTwoPigeons) { ASSERT_EQ(pigeons.size(), 2); }
 
-} // namespace
+TEST_F(Flock, canGrow) {
+    pigeons.push_back("Alan");
+    ASSERT_EQ(pigeons.back(), "Alan");
+}
 ```
+
+```sh
+cmake -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+The guides in `docs/` describe fixtures, all assertions, the report and your own `main()`.
 
 # Documentation
 

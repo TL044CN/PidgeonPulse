@@ -20,6 +20,8 @@ if(PIGEON_PULSE_BUILD_DOCS)
         source
         docs/mainpage.dox
         docs/guides.dox
+        docs/guide_getting_started.dox
+        docs/guide_running.dox
         docs/guide_buildsystem.dox
         docs/guide_writing_tests.dox
         docs/guide_assertions.dox
@@ -58,6 +60,7 @@ endif()
 if(PIGEON_PULSE_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
+    add_subdirectory(examples)
 endif()
 
 if(PIGEON_PULSE_COVERAGE)

@@ -67,6 +67,7 @@ USE_MATHJAX            = YES
 ENABLE_PREPROCESSING   = YES
 MACRO_EXPANSION        = YES
 SEARCH_INCLUDES        = YES
+EXAMPLE_PATH           = "@PROJECT_SOURCE_DIR@/examples"
 INCLUDE_PATH           = "@PROJECT_SOURCE_DIR@/include"
 # Doxygen cannot match explicit template instantiations, so this macro expands to nothing
 PREDEFINED             = 

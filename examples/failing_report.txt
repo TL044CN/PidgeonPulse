@@ -1,0 +1,19 @@
+PigeonPulse 4.2.0 Unit Test:
+Test Collection: report
+	Test failed: wrongValue
+	 File: failing.cpp:8
+	 ASSERT_EQ(pigeons.size(), 3)
+	 left: 2
+	 right: 3
+
+	Test failed: severalFailures
+	 File: failing.cpp:12
+
+	 File: failing.cpp:13
+	 the loft is empty
+
+	Test failed: unexpectedException
+	 an exception left run()
+	 Exception: the hawk arrived
+
+Stats: failed 3 of 4 tests

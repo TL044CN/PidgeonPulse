@@ -7,33 +7,40 @@
  * @page pigeonpulse_guide_buildsystem_page Build System
  * @tableofcontents
  *
- * @section pigeonpulse_guide_buildsystem_page_use Use the Library
- * You need C++20 and CMake 3.21. Add the repository as a subdirectory, for example as a Git submodule.
- *
+ * @section pigeonpulse_guide_buildsystem_page_use Targets
  * | Target | Contents |
  * |---|---|
- * | `PigeonPulse::PigeonPulse` | The library. |
+ * | `PigeonPulse::PigeonPulse` | The library. You write `main()`. |
  * | `PigeonPulse::Main` | The library and a `main()` that runs all registered tests. |
+ *
+ * See [Getting Started](@ref pigeonpulse_guide_getting_started_page) for a complete project.
  *
  * @section pigeonpulse_guide_buildsystem_page_options Options
  * | Option | Default | Effect |
  * |---|---|---|
- * | `PIGEON_PULSE_BUILD_TESTS` | On at top level | Build the tests of PigeonPulse. |
+ * | `PIGEON_PULSE_BUILD_TESTS` | On at top level | Build the tests and examples of PigeonPulse. |
  * | `PIGEON_PULSE_BUILD_DOCS` | On at top level | Add the `docs` target. |
  * | `PIGEON_PULSE_COVERAGE` | Off | Add the `coverage` target. Needs the tests. |
  * | `BUILD_DOCS_ONLY` | Off | Configure only the documentation. Top level only. |
  *
  * @section pigeonpulse_guide_buildsystem_page_tests Test the Library
+ * The tests of PigeonPulse use Catch2 3. CMake downloads it if it is not installed.
+ *
  * @code{.sh}
  * cmake -B build
  * cmake --build build --parallel
  * ctest --test-dir build --output-on-failure
  * @endcode
  *
+ * The programs in `examples/` are the programs that these guides show. They are part of the tests.
+ *
  * @section pigeonpulse_guide_buildsystem_page_docs Build the Documentation
+ * You need Doxygen. Graphviz is optional.
+ *
  * @code{.sh}
  * cmake -B build-docs -DBUILD_DOCS_ONLY=ON
  * cmake --build build-docs --target docs
  * @endcode
+ *
  * The start page is `build-docs/docs/html/index.html`.
  */

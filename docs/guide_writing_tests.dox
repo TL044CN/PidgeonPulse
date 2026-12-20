@@ -7,45 +7,63 @@
  * @page pigeonpulse_guide_writing_tests_page Writing Tests
  * @tableofcontents
  *
- * @section pigeonpulse_guide_writing_tests_page_macro Short Form
- * `TEST(collection, name)` makes a test and registers it. `TEST_F(fixture, name)` does the same
- * with a fixture, which is a class that derives from PigeonPulse::Testable.
+ * Include `PigeonPulse.hpp`. It gives you all of the library.
  *
- * @section pigeonpulse_guide_writing_tests_page_class Make a Test
- * Derive a class from PigeonPulse::Testable. Put the test in `run()`.
- * Override `setup()` and `teardown()` if the test needs them.
- *
- * @section pigeonpulse_guide_writing_tests_page_register Register a Test
- * Add the test to a collection before `main()` starts.
+ * @section pigeonpulse_guide_writing_tests_page_test Simple Tests
+ * `TEST(collection, name)` makes a test and registers it. The body of the test follows.
  *
  * @code{.cpp}
- * #include "PigeonPulse.hpp"
- *
- * namespace {
- *
- * struct Addition : PigeonPulse::Testable {
- *     Addition() : Testable("addition") {}
- *     void run() override { ASSERT_EQ(1 + 1, 2); }
- * } addition;
- *
- * const bool registered = [] {
- *     PigeonPulse::TestController::addTestCollection("math").addTest(&addition);
- *     return true;
- * }();
- *
- * } // namespace
+ * TEST(math, addition) { ASSERT_EQ(1 + 1, 2); }
  * @endcode
  *
- * @note The collection does not own the test. The test must live longer than the collection.
+ * - `collection` and `name` must be C++ identifiers. Do not put quotes around them.
+ * - Tests with the same collection name are in one collection, also from different source files.
+ * - One source file cannot define the same pair two times.
  *
- * @section pigeonpulse_guide_writing_tests_page_run Run Order
- * Tests run one at a time, in the order you add them. Each test runs these steps:
+ * @section pigeonpulse_guide_writing_tests_page_fixture Fixtures
+ * Use a fixture if tests need the same data or helper functions. A fixture is a class that derives
+ * from PigeonPulse::Testable. `TEST_F(fixture, name)` makes a test that derives from the fixture.
+ * The collection has the name of the fixture.
+ *
+ * @snippet fixtures.cpp fixture
+ *
+ * - Each test has its own fixture object. A test does not see the changes of a different test.
+ * - Prepare data in `setup()` and release it in `teardown()`.
+ * - The objects are made before `main()` starts. Do not put work that can fail into the constructor.
+ * - The fixture needs a constructor without arguments. You do not give it a test name.
+ * - Write the fixture name without `::`. Put `TEST_F` into the namespace of the fixture.
+ * - A failure in a helper function shows the line in the helper function.
+ *
+ * @section pigeonpulse_guide_writing_tests_page_stages Steps of a Test
+ * Each test runs these steps:
  * -# `setup()`
- * -# `run()`, only if `setup()` finished
+ * -# `run()`, only if `setup()` finished. The body of `TEST` and `TEST_F` is `run()`.
  * -# `teardown()`, always
  *
- * An exception from a step makes the test fail. The other tests still run.
+ * An exception that leaves a step makes the test fail. The other tests still run.
  *
- * @section pigeonpulse_guide_writing_tests_page_result Result
- * `PigeonPulse::Main` prints the report. The exit code is not zero if a test failed.
+ * @section pigeonpulse_guide_writing_tests_page_class Classes Without Macros
+ * You can write the class and register an object yourself. Use this if you must control how the
+ * object is made.
+ *
+ * @snippet classes.cpp class
+ *
+ * @note PigeonPulse::TestCollection::addTest() does not take ownership. The object must live longer
+ * than the collection. PigeonPulse::TestCollection::addOwnedTest() takes a `std::unique_ptr` and
+ * keeps the object.
+ *
+ * @section pigeonpulse_guide_writing_tests_page_files Several Source Files
+ * Add all source files to one executable.
+ *
+ * @code{.cmake}
+ * add_executable(my_tests math_tests.cpp string_tests.cpp)
+ * target_link_libraries(my_tests PRIVATE PigeonPulse::Main)
+ * @endcode
+ *
+ * @warning Do not put tests into a static library. The linker removes them, and they do not run.
+ *
+ * @section pigeonpulse_guide_writing_tests_page_order Order
+ * In one source file, tests run in the order in which you write them. A collection runs all its
+ * tests before the next collection starts. The order between source files is not defined.
+ * Make each test independent of the other tests.
  */

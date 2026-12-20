@@ -1,0 +1,54 @@
+/**
+ * @file guide_running.dox
+ * @brief Guide on running tests and reading the report
+ */
+
+/**
+ * @page pigeonpulse_guide_running_page Running Tests
+ * @tableofcontents
+ *
+ * @section pigeonpulse_guide_running_page_main The Ready-Made main()
+ * Link `PigeonPulse::Main`. The program runs all registered tests, prints the report to the standard
+ * output and returns these exit codes:
+ *
+ * | Exit code | Meaning |
+ * |---|---|
+ * | 0 | No test failed. |
+ * | Not 0 | A test failed, or the program ended early. |
+ *
+ * The program has no command line arguments.
+ *
+ * @section pigeonpulse_guide_running_page_report Read the Report
+ * This program has failing tests:
+ *
+ * @include failing.cpp
+ *
+ * It prints this report:
+ *
+ * @verbinclude failing_report.txt
+ *
+ * - Only failed tests are listed. Each collection ends with a count.
+ * - `File:` shows the file and the line of the failure.
+ * - An exception that leaves a test has no line. The report shows the step and the exception text.
+ * - Your own output to `std::cout` comes before the report.
+ *
+ * @section pigeonpulse_guide_running_page_own Your Own main()
+ * Link `PigeonPulse::PigeonPulse`. This program runs one collection:
+ *
+ * @snippet custom_main.cpp main
+ *
+ * | Function | Effect |
+ * |---|---|
+ * | PigeonPulse::TestController::runTests() | Run all tests that have no result. |
+ * | PigeonPulse::TestController::generateReport() | Run the pending tests and make the report of all collections. |
+ * | PigeonPulse::TestController::failedCount() | Count the failed tests. Call it after the tests ran. |
+ * | PigeonPulse::TestController::getTestCollection() | Get one collection. It throws if the name is unknown. |
+ *
+ * A test runs one time. A second call of `runTests()` does not run it again.
+ *
+ * @section pigeonpulse_guide_running_page_limits Limits
+ * - There is no option to select tests from the command line.
+ * - There is no time limit for a test.
+ * - A crash or `std::abort()` ends the program. There is no report then.
+ * - Tests do not run in parallel.
+ */

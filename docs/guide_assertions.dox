@@ -8,28 +8,65 @@
  * @tableofcontents
  *
  * @section pigeonpulse_guide_assertions_page_list List
- * Use these macros in the member functions of a test.
- *
  * | Macro | The test fails if |
  * |---|---|
  * | `ASSERT_TRUE(condition)` | The condition is false. |
  * | `ASSERT_FALSE(condition)` | The condition is true. |
  * | `ASSERT_EQ(a, b)` | The values are not equal. |
  * | `ASSERT_NE(a, b)` | The values are equal. |
- * | `ASSERT_THROW(statement, Exception)` | The statement does not throw `Exception`. |
+ * | `ASSERT_THROW(statement, Exception)` | The statement does not throw `Exception` or a class derived from it. |
  * | `ASSERT_ANY_THROW(statement)` | The statement does not throw. |
  * | `ASSERT_NO_THROW(statement)` | The statement throws. |
  *
- * `fail()` always makes the test fail.
+ * A failed assertion stops the current step of the test.
  *
- * The values of `ASSERT_EQ` and `ASSERT_NE` can have different types. Integers compare by value and
- * C strings compare by their text. The report shows the values.
- * Put parentheses around an argument of `ASSERT_EQ`, `ASSERT_NE` or `ASSERT_THROW` if it has a comma
- * that no parentheses enclose.
+ * @section pigeonpulse_guide_assertions_page_where Where to Use Them
+ * Use the macros in member functions of a test or a fixture. This includes the body of `TEST`, the
+ * body of `TEST_F`, `setup()`, `teardown()` and lambdas that capture `this`.
  *
- * @section pigeonpulse_guide_assertions_page_fatal Fatal Failures
- * A failed assertion stops the current step. `fail()` does not stop it. Use `fail(true)` to stop.
+ * - The macros do not compile in a free function. Make the helper a member function of a fixture.
+ * - Do not use them in a constructor or a destructor. The program ends.
+ * - Use them only on the thread that runs the test. On a different thread, the program ends.
+ *
+ * @section pigeonpulse_guide_assertions_page_conditions Conditions
+ * @snippet assertions.cpp conditions
+ *
+ * @section pigeonpulse_guide_assertions_page_values Values
+ * @snippet assertions.cpp values
+ *
+ * The two values can have different types:
+ * - Integers compare by value. `-1` is not equal to `4294967295U`.
+ * - Two C strings compare by their text, not by their address.
+ * - All other values compare with `==`.
+ *
+ * @note A comma that is not in parentheses separates macro arguments. Put parentheses around such a value.
+ *
+ * @section pigeonpulse_guide_assertions_page_floating Floating-Point Values
+ * `ASSERT_EQ` compares floating-point values exactly. To allow a small difference, write this:
+ *
+ * @snippet assertions.cpp floating
+ *
+ * @section pigeonpulse_guide_assertions_page_print Your Own Types
+ * A failed `ASSERT_EQ` or `ASSERT_NE` shows the values. Give your type an `operator<<` to show it.
+ * Without it, the report shows `<unprintable>`. Containers show their elements.
+ *
+ * @snippet assertions.cpp printable
+ *
+ * @section pigeonpulse_guide_assertions_page_exceptions Exceptions
+ * @snippet assertions.cpp exceptions
+ *
+ * If the statement returns a value that has `[[nodiscard]]`, write `static_cast<void>(statement)`.
+ *
+ * @section pigeonpulse_guide_assertions_page_fail Explicit Failures
+ * | Call | Effect |
+ * |---|---|
+ * | `fail()` | The test fails and continues. |
+ * | `fail(true)` | The test fails and the step stops. |
+ * | `fail(false, std::source_location::current(), "text")` | The report also shows the text. |
  *
  * @warning A `catch (...)` block in your test also catches the signal that stops the step.
- * The failure stays recorded.
+ * The failure stays recorded, but the step continues.
+ *
+ * @section pigeonpulse_guide_assertions_page_gtest GoogleTest
+ * The macro names are the same as in GoogleTest. Do not include both libraries in one source file.
  */
