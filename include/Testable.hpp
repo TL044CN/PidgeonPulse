@@ -25,7 +25,7 @@ namespace PigeonPulse {
  * @brief Unit Test base class
  *
  */
- /**
+/**
   * @brief The Test class represents a base class for unit tests.
   *
   * This class provides a common interface for setting up, tearing down, and running tests.
@@ -85,7 +85,7 @@ protected:
      * @param location where the failure occurred, defaults to the caller.
      */
     void failWithException(std::exception_ptr exception = std::current_exception(), bool fatal = true,
-                             std::source_location location = std::source_location::current());
+                           std::source_location location = std::source_location::current());
 
     /**
      * @brief Assert that a condition is true.

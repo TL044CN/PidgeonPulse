@@ -1,17 +1,16 @@
 #include "PigeonPulse.hpp"
 
-#include <catch2/catch_test_macros.hpp>
-
 #include <functional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
+#include <catch2/catch_test_macros.hpp>
 
+using PigeonPulse::Testable;
 using PigeonPulse::TestCollection;
 using PigeonPulse::TestController;
-using PigeonPulse::Testable;
 
 namespace {
 
@@ -30,7 +29,7 @@ struct Probe : Testable {
     std::function<void(Probe&)> onRun = [](Probe&) {};
     std::function<void(Probe&)> onTeardown = [](Probe&) {};
 
-    explicit Probe(std::string name = "probe"): Testable(std::move(name)) {}
+    explicit Probe(std::string name = "probe") : Testable(std::move(name)) {}
     void setup() override { onSetup(*this); }
     void run() override { onRun(*this); }
     void teardown() override { onTeardown(*this); }
@@ -49,7 +48,7 @@ void doNothing() {}
 /** Test which uses the macros the way a user does */
 struct MacroUser : Testable {
     std::function<void(MacroUser&)> body;
-    explicit MacroUser(std::function<void(MacroUser&)> run): Testable("macros"), body(std::move(run)) {}
+    explicit MacroUser(std::function<void(MacroUser&)> run) : Testable("macros"), body(std::move(run)) {}
     void run() override { body(*this); }
 
     void allPass() {
@@ -71,7 +70,7 @@ struct MacroUser : Testable {
 /** The macros have to work in a class template too */
 template<typename T>
 struct TemplateUser : Testable {
-    TemplateUser(): Testable("template") {}
+    TemplateUser() : Testable("template") {}
     void run() override { ASSERT_THROW(throw T{}, T); }
 };
 

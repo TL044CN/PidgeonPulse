@@ -36,14 +36,13 @@ protected:
     static std::string createFailReport(Testable* test);
 
 public:
-
     /**
      * @brief Construct a new Test Collection object
      * 
      * @param name the name of the collection
      */
     explicit TestCollection(std::string name);
-    
+
     /**
      * @brief Add a test to the collection
      *
@@ -79,7 +78,6 @@ public:
      * @return std::string the name
      */
     inline std::string getName() const { return mTestCollectionName; }
-
 };
 
 } // namespace PigeonPulse

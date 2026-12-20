@@ -5,7 +5,7 @@
 
 namespace PigeonPulse {
 
-Testable::Testable(std::string name): mTestName(std::move(name)) {}
+Testable::Testable(std::string name) : mTestName(std::move(name)) {}
 
 void Testable::setup() {}
 void Testable::teardown() {}
@@ -46,9 +46,7 @@ std::chrono::duration<double> Testable::getDuration() const {
     return mEndTime - mStartTime;
 }
 
-bool Testable::resultReady() const {
-    return mResultReady;
-}
+bool Testable::resultReady() const { return mResultReady; }
 
 bool Testable::getResult() const {
     if (!mResultReady) {
@@ -57,17 +55,11 @@ bool Testable::getResult() const {
     return !mFailed;
 }
 
-bool Testable::threwException() const {
-    return mThrewException;
-}
+bool Testable::threwException() const { return mThrewException; }
 
-std::vector<Testable::FailInfo> Testable::getFailInfos() const {
-    return mFailInfos;
-}
+std::vector<Testable::FailInfo> Testable::getFailInfos() const { return mFailInfos; }
 
-std::string Testable::getName() const {
-    return mTestName;
-}
+std::string Testable::getName() const { return mTestName; }
 
 bool Testable::runStage(void (Testable::*stage)(), const std::source_location& location) {
     try {

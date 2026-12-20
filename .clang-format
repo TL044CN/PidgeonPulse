@@ -1,0 +1,96 @@
+# Code style of the project.
+# Needs clang-format 22 or newer.
+#   Format a file:     clang-format -i <file>
+#   Check formatting:  clang-format --dry-run --Werror $(git ls-files '*.hpp' '*.cpp')
+---
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: Latest
+
+# Indentation: 4 spaces, no tabs, access modifiers at the class level
+IndentWidth: 4
+ContinuationIndentWidth: 4
+ConstructorInitializerIndentWidth: 4
+UseTab: Never
+AccessModifierOffset: -4
+IndentCaseLabels: true
+NamespaceIndentation: None
+IndentPPDirectives: None
+IndentRequiresClause: false
+IndentWrappedFunctionNames: false
+
+# Line length
+ColumnLimit: 120
+
+# Braces: always on the same line
+BreakBeforeBraces: Attach
+InsertBraces: false
+
+# Short code stays on one line: `bool isOpened() const { return mCapture.isOpened(); }`, `if (!found) return false;`
+AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: AllIfsAndElse
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortLambdasOnASingleLine: All
+AllowShortEnumsOnASingleLine: false
+AllowShortLoopsOnASingleLine: true
+AllowShortBlocksOnASingleLine: Never
+AllowShortRecordOnASingleLine: Always
+
+# Wrapped arguments and parameters line up after the opening bracket
+AlignAfterOpenBracket: Align
+AllowAllArgumentsOnNextLine: true
+AllowAllParametersOfDeclarationOnNextLine: true
+BinPackArguments: true
+BreakBeforeBinaryOperators: NonAssignment
+BreakBeforeTernaryOperators: true
+BreakConstructorInitializers: BeforeColon
+PackConstructorInitializers: BinPack
+
+# Templates: `template<typename T> requires C<T>` on its own line, the declaration below
+SpaceAfterTemplateKeyword: false
+BreakTemplateDeclarations: Leave
+RequiresClausePosition: WithPreceding
+BreakBeforeConceptDeclarations: Always
+
+# Pointers and references bind to the type: `const char* name`, `cv::Mat& frame`
+PointerAlignment: Left
+ReferenceAlignment: Pointer
+DerivePointerAlignment: false
+
+# Comments
+AlignTrailingComments:
+  Kind: Always
+  OverEmptyLines: 0
+SpacesBeforeTrailingComments: 1
+ReflowComments: false
+FixNamespaceComments: false
+
+# Spacing
+SpaceBeforeParens: ControlStatements
+SpaceBeforeCpp11BracedList: false
+Cpp11BracedListStyle: true
+SpacesInAngles: Never
+
+# Empty lines
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
+EmptyLineBeforeAccessModifier: LogicalBlock
+EmptyLineAfterAccessModifier: Never
+SeparateDefinitionBlocks: Leave
+
+# Includes: the own header and project headers ("..."), an empty line, then the standard
+# library and the libraries (<...>). The standard library comes before the libraries.
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^"'
+    Priority: 1
+    SortPriority: 1
+  - Regex: '^<[a-z_]+>$'
+    Priority: 2
+    SortPriority: 2
+  - Regex: '^<.*>$'
+    Priority: 2
+    SortPriority: 3
+IncludeIsMainRegex: '$'
+...

@@ -66,5 +66,11 @@ cmake --build build
 ctest --test-dir build
 ```
 
+Check the formatting with clang-format 22 or newer:
+
+```sh
+clang-format --dry-run --Werror $(git ls-files '*.hpp' '*.cpp')
+```
+
 The tests of the framework are only built when Pigeon Pulse is the top level project.
 Configure with `-DPIGEON_PULSE_COVERAGE=ON` and build the `coverage` target for a coverage report.

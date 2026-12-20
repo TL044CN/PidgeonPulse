@@ -6,14 +6,14 @@
 
 namespace PigeonPulse {
 
-TestCollection::TestCollection(std::string name): mTestCollectionName(std::move(name)) {}
+TestCollection::TestCollection(std::string name) : mTestCollectionName(std::move(name)) {}
 
 std::string TestCollection::createFailReport(Testable* test) {
     std::string report = "\tTest failed: " + test->getName() + "\n";
 
     for (auto& failInfo : test->getFailInfos()) {
-        report += std::string("\t File: ") + failInfo.location.file_name() + ":" +
-                  std::to_string(failInfo.location.line()) + "\n";
+        report += std::string("\t File: ") + failInfo.location.file_name() + ":"
+                  + std::to_string(failInfo.location.line()) + "\n";
         if (failInfo.exception) {
             try {
                 std::rethrow_exception(failInfo.exception);
@@ -45,8 +45,8 @@ void TestCollection::runTests() {
 }
 
 std::size_t TestCollection::failedCount() const {
-    return static_cast<std::size_t>(std::ranges::count_if(
-        mTests, [](const Testable* test) { return test->resultReady() && !test->getResult(); }));
+    return static_cast<std::size_t>(
+        std::ranges::count_if(mTests, [](const Testable* test) { return test->resultReady() && !test->getResult(); }));
 }
 
 std::string TestCollection::generateReport() {

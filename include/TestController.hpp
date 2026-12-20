@@ -65,6 +65,5 @@ public:
      * @return TestCollection& the TestCollection
      */
     static TestCollection& getTestCollection(const std::string& name);
-
 };
 } // namespace PigeonPulse
