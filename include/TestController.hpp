@@ -49,9 +49,10 @@ public:
     /**
      * @brief Generate a report of the tests
      *
+     * @param options how the report looks
      * @return std::string the report
      */
-    static std::string generateReport();
+    static std::string generateReport(const ReportOptions& options = {});
 
     /**
      * @brief Make a JUnit XML report of the selected tests, running pending tests first

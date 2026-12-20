@@ -485,7 +485,7 @@ TEST_CASE("the command line selects, lists and reports", "[runner]") {
 }
 
 TEST_CASE("an error reports the message of the exception, not of an earlier assertion", "[runner]") {
-    Probe probe("broken");
+    static Probe probe("broken"); // the controller keeps the pointer
     probe.onRun = [](Probe& p) { p.assertTrue(false); };
     probe.onTeardown = [](Probe&) { throwError(); };
     TestController::addTestCollection("errors").addTest(&probe);
@@ -507,5 +507,61 @@ TEST_CASE("a run without tests does not leave an old JUnit report", "[runner]") 
 
     CHECK(PigeonPulse::runMain(5, arguments, out, err) == 2);
     CHECK_FALSE(std::filesystem::exists(file));
+    TestController::setFilter({});
+}
+
+TEST_CASE("the verbose report lists passed tests and times", "[report]") {
+    Probe good("good");
+    Probe bad("bad");
+    bad.onRun = [](Probe& p) { p.assertTrue(false); };
+    TestCollection collection("verbose");
+    collection.addTest(&good);
+    collection.addTest(&bad);
+
+    const auto plain = collection.generateReport();
+    CHECK(plain.find("good") == std::string::npos);
+    CHECK(plain.find(" ms)") == std::string::npos);
+    CHECK(plain.find('\033') == std::string::npos);
+
+    const auto verbose = collection.generateReport({.verbose = true});
+    CHECK(verbose.find("\tTest passed: good (") != std::string::npos);
+    CHECK(verbose.find("\tTest failed: bad (") != std::string::npos);
+    CHECK(verbose.find("Stats: failed 1 of 2 tests (") != std::string::npos);
+    CHECK(verbose.find('\033') == std::string::npos);
+
+    const auto colored = collection.generateReport({.verbose = true, .color = true});
+    CHECK(colored.find("\033[32mTest passed: good\033[0m") != std::string::npos);
+    CHECK(colored.find("\033[31mTest failed: bad\033[0m") != std::string::npos);
+    CHECK(colored.find("\033[31mStats: failed 1 of 2 tests\033[0m") != std::string::npos);
+}
+
+TEST_CASE("the command line controls detail and color", "[runner]") {
+    static Probe probe("works");
+    auto& collection = TestController::addTestCollection("flags");
+    if (collection.selectedTests().empty()) collection.addTest(&probe);
+
+    std::ostringstream out;
+    std::ostringstream err;
+    const auto run = [&](std::vector<const char*> arguments) {
+        arguments.insert(arguments.begin(), {"tests", "--filter", "flags.*"});
+        out.str("");
+        return PigeonPulse::runMain(static_cast<int>(arguments.size()), arguments.data(), out, err);
+    };
+    const auto contains = [&](std::string_view text) { return out.str().find(text) != std::string::npos; };
+
+    for (const char* verbose : {"-v", "--verbose"}) {
+        CHECK(run({verbose}) == 0);
+        CHECK(contains("Test passed: works ("));
+        CHECK(contains("Total: failed 0 of 1 tests ("));
+    }
+    CHECK(run({}) == 0);
+    CHECK_FALSE(contains("works"));
+    CHECK_FALSE(contains("\033")); // a string stream is not a terminal
+    CHECK(run({"--color=always"}) == 0);
+    CHECK(contains("\033[32m"));
+    CHECK(run({"--color", "never"}) == 0);
+    CHECK_FALSE(contains("\033"));
+    CHECK(run({"--color=sometimes"}) == 2);
+    CHECK(run({"--color"}) == 2);
     TestController::setFilter({});
 }

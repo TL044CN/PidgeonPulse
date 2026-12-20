@@ -10,6 +10,7 @@
  */
 
 #pragma once
+#include "ReportOptions.hpp"
 #include "Testable.hpp"
 
 #include <cstddef>
@@ -36,9 +37,10 @@ protected:
      * @brief Create a report for a failed test
      * 
      * @param test the test that failed
+     * @param options how the report looks
      * @return std::string the report
      */
-    static std::string createFailReport(Testable* test);
+    static std::string createFailReport(Testable* test, const ReportOptions& options);
 
 public:
     /**
@@ -73,10 +75,11 @@ public:
 
     /**
      * @brief Generate a report of the test results, running pending tests first
-     * 
+     *
+     * @param options how the report looks
      * @return std::string the report
      */
-    std::string generateReport();
+    std::string generateReport(const ReportOptions& options = {});
 
     /**
      * @brief Select tests by name. Only selected tests run, count and show in reports.

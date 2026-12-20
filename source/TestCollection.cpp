@@ -10,8 +10,10 @@ namespace PigeonPulse {
 
 TestCollection::TestCollection(std::string name) : mTestCollectionName(std::move(name)) {}
 
-std::string TestCollection::createFailReport(Testable* test) {
-    std::string report = "\tTest failed: " + test->getName() + "\n";
+std::string TestCollection::createFailReport(Testable* test, const ReportOptions& options) {
+    std::string report = "\t" + detail::paint("Test failed: " + test->getName(), detail::cRed, options.color);
+    if (options.verbose) report += " (" + detail::milliseconds(test->getDuration().count()) + ")";
+    report += "\n";
 
     for (const auto& failInfo : test->getFailInfos()) {
         for (const auto& line : detail::describeFailure(failInfo)) {
@@ -94,21 +96,30 @@ std::size_t TestCollection::failedCount() const {
         selectedTests(), [](const Testable* test) { return test->resultReady() && !test->getResult(); }));
 }
 
-std::string TestCollection::generateReport() {
+std::string TestCollection::generateReport(const ReportOptions& options) {
     runTests();
 
-    std::string report = "Test Collection: " + mTestCollectionName + "\n";
+    std::string report = detail::paint("Test Collection: " + mTestCollectionName, detail::cBold, options.color) + "\n";
 
     std::size_t count = 0;
+    double seconds = 0;
     for (auto* test : mTests) {
         if (!isSelected(*test)) continue;
         count++;
+        seconds += test->getDuration().count();
         if (!test->getResult()) {
-            report += createFailReport(test);
+            report += createFailReport(test, options);
+        } else if (options.verbose) {
+            report += "\t" + detail::paint("Test passed: " + test->getName(), detail::cGreen, options.color) + " ("
+                      + detail::milliseconds(test->getDuration().count()) + ")\n";
         }
     }
 
-    report += "Stats: failed " + std::to_string(failedCount()) + " of " + std::to_string(count) + " tests\n";
+    const std::size_t failed = failedCount();
+    report += detail::paint("Stats: failed " + std::to_string(failed) + " of " + std::to_string(count) + " tests",
+                            failed == 0 ? detail::cGreen : detail::cRed, options.color);
+    if (options.verbose) report += " (" + detail::milliseconds(seconds) + ")";
+    report += "\n";
 
     return report;
 }

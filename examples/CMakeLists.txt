@@ -19,6 +19,7 @@ target_link_libraries(PigeonPulse_example_failing PRIVATE PigeonPulse::Main)
 add_test(NAME example_report
     COMMAND ${CMAKE_COMMAND} -DPROGRAM=$<TARGET_FILE:PigeonPulse_example_failing>
             -DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/failing_report.txt
+            -DEXPECTED_VERBOSE=${CMAKE_CURRENT_SOURCE_DIR}/failing_report_verbose.txt
             -DEXPECTED_XML=${CMAKE_CURRENT_SOURCE_DIR}/failing_report.xml
             -DXML=${CMAKE_CURRENT_BINARY_DIR}/failing_report.xml -P ${CMAKE_CURRENT_SOURCE_DIR}/check_report.cmake
 )

@@ -98,6 +98,20 @@ std::vector<std::string> describeFailure(const Testable::FailInfo& failInfo) {
     return lines;
 }
 
+std::string paint(std::string_view text, std::string_view code, bool color) {
+    if (!color) return std::string(text);
+    return "\033[" + std::string(code) + "m" + std::string(text) + "\033[0m";
+}
+
+std::string milliseconds(double seconds) {
+    std::ostringstream stream;
+    stream.imbue(std::locale::classic());
+    stream.setf(std::ios::fixed);
+    stream.precision(3);
+    stream << seconds * 1000 << " ms";
+    return stream.str();
+}
+
 std::string junitReport(const std::vector<std::unique_ptr<TestCollection>>& collections) {
     XmlElement root("testsuites");
     root.setAttribute("name", "PigeonPulse");
