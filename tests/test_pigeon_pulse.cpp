@@ -1,13 +1,18 @@
 #include "PigeonPulse.hpp"
+#include "Xml.hpp"
 
+#include <filesystem>
+#include <fstream>
 #include <functional>
 #include <memory>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 
 using PigeonPulse::Testable;
 using PigeonPulse::TestCollection;
@@ -250,12 +255,14 @@ TEST_CASE("the controller counts failures of all collections", "[controller]") {
     failing.onRun = [](Probe& p) { p.assertTrue(false); };
     TestController::addTestCollection("a").addTest(&failing);
     TestController::addTestCollection("b");
+    TestController::setFilter({"a.*", "b.*"});
 
     TestController::runTests();
 
     CHECK(TestController::failedCount() == 1);
     CHECK(TestController::getTestCollection("a").failedCount() == 1);
     CHECK_THROWS_AS(TestController::getTestCollection("missing"), std::runtime_error);
+    TestController::setFilter({});
 }
 
 TEST_CASE("the version is readable and part of the report", "[version]") {
@@ -359,4 +366,146 @@ TEST_CASE("unprintable values show their type", "[print]") {
     const shapes::Shape& shape = circle;
     CHECK(print(shape) == "<unprintable shapes::Circle>");
     CHECK(print(std::vector<shapes::Square>(2)) == "{<unprintable shapes::Square>, <unprintable shapes::Square>}");
+}
+
+TEST_CASE("XML text is escaped", "[xml]") {
+    using PigeonPulse::detail::escapeXml;
+    CHECK(escapeXml("a<b>&\"c'\n") == "a&lt;b&gt;&amp;\"c'\n");
+    CHECK(escapeXml("\"\n\t\r", true) == "&quot;&#10;&#9;&#13;");
+    CHECK(escapeXml("gr\xC3\xBC\xF0\x9F\x90\xA6") == "gr\xC3\xBC\xF0\x9F\x90\xA6");
+
+    const std::string bad = "\xEF\xBF\xBD";
+    CHECK(escapeXml(std::string_view("\0\x01", 2)) == bad + bad);
+    CHECK(escapeXml("\xFF") == bad);
+    CHECK(escapeXml("\xC3") == bad);                     // cut off
+    CHECK(escapeXml("\xC0\xAF") == bad + bad);           // overlong
+    CHECK(escapeXml("\xED\xA0\x80") == bad + bad + bad); // surrogate
+    CHECK(escapeXml("\xEF\xBF\xBF") == bad + bad + bad); // not a character
+}
+
+TEST_CASE("XML elements are nested and closed", "[xml]") {
+    PigeonPulse::detail::XmlElement root("a");
+    PigeonPulse::detail::XmlElement child("b");
+    child.setAttribute("key", "<");
+    child.setText("&");
+    root.addChild(child);
+    root.addChild(PigeonPulse::detail::XmlElement("c"));
+    CHECK(root.toString() == "<a>\n  <b key=\"&lt;\">&amp;</b>\n  <c/>\n</a>\n");
+}
+
+TEST_CASE("a filter decides which tests run and count", "[filter]") {
+    std::vector<std::string> ran;
+    Probe first("first");
+    Probe second("second");
+    first.onRun = [&](Probe&) { ran.push_back("first"); };
+    second.onRun = [&](Probe& p) {
+        ran.push_back("second");
+        p.assertTrue(false);
+    };
+    TestCollection collection("group");
+    collection.addTest(&first);
+    collection.addTest(&second);
+
+    auto [pattern, expected] = GENERATE(table<std::string, std::vector<std::string>>({
+        {"group.first", {"first"}},
+        {"group.*", {"first", "second"}},
+        {"*s?cond", {"second"}},
+        {"*o*n*", {"second"}},
+        {"first", {}},
+        {"group.first?", {}},
+    }));
+    collection.setFilter({pattern});
+    const auto report = collection.generateReport();
+
+    CHECK(ran == expected);
+    CHECK(collection.selectedTests().size() == expected.size());
+    CHECK(report.find("of " + std::to_string(expected.size()) + " tests") != std::string::npos);
+}
+
+TEST_CASE("the command line selects, lists and reports", "[runner]") {
+    static Probe passing("passes");
+    static Probe failing("fails");
+    static Probe throwing("throws");
+    failing.onRun = [](Probe& p) { p.assertEq(1, 2); };
+    throwing.onRun = [](Probe&) { throwError(); };
+    auto& collection = TestController::addTestCollection("cli");
+    if (collection.selectedTests().empty()) {
+        collection.addTest(&passing);
+        collection.addTest(&failing);
+        collection.addTest(&throwing);
+    }
+
+    std::ostringstream out;
+    std::ostringstream err;
+    const auto run = [&](std::vector<const char*> arguments) {
+        arguments.insert(arguments.begin(), "tests");
+        return PigeonPulse::runMain(static_cast<int>(arguments.size()), arguments.data(), out, err);
+    };
+
+    SECTION("list") {
+        CHECK(run({"--list", "--filter=cli.pass*", "--filter", "cli.fails"}) == 0);
+        CHECK(out.str() == "cli.passes\ncli.fails\n");
+    }
+    SECTION("exit codes follow the selected tests") {
+        CHECK(run({"--filter", "cli.passes"}) == 0);
+        CHECK(run({"--filter", "cli.*"}) == 1);
+    }
+    SECTION("wrong arguments") {
+        CHECK(run({"--nonsense"}) == 2);
+        CHECK(run({"--junit"}) == 2);
+        CHECK(run({"--junit="}) == 2);
+        CHECK(run({"--filter", "--list"}) == 2);
+        CHECK(run({"--filter", "cli.nothing"}) == 2);
+        CHECK(out.str().empty());
+    }
+    SECTION("help and version") {
+        CHECK(run({"--help"}) == 0);
+        CHECK(out.str().find("--junit <file>") != std::string::npos);
+        CHECK(run({"--version"}) == 0);
+        CHECK(out.str().find(PigeonPulse::cProjectVersion.toString()) != std::string::npos);
+    }
+    SECTION("JUnit file") {
+        const auto directory = std::filesystem::temp_directory_path() / "pigeon_pulse_junit_test";
+        const auto file = directory / "nested" / "report.xml";
+        CHECK(run({"--filter", "cli.*", "--junit", file.string().c_str()}) == 1);
+        std::stringstream xml;
+        xml << std::ifstream(file).rdbuf();
+        const std::string text = xml.str();
+        CHECK(text.find("<testsuite name=\"cli\" tests=\"3\" failures=\"1\" errors=\"1\"") != std::string::npos);
+        CHECK(text.find("<failure message=\"left: 1\">") != std::string::npos);
+        CHECK(text.find("<error message=\"an exception left run()\">") != std::string::npos);
+        std::filesystem::remove_all(directory);
+    }
+    SECTION("JUnit file which cannot be written") {
+        const auto directory = std::filesystem::temp_directory_path().string();
+        CHECK(run({"--filter", "cli.passes", "--junit", directory.c_str()}) == 2);
+        CHECK(err.str().find("Cannot write") != std::string::npos);
+    }
+    TestController::setFilter({});
+}
+
+TEST_CASE("an error reports the message of the exception, not of an earlier assertion", "[runner]") {
+    Probe probe("broken");
+    probe.onRun = [](Probe& p) { p.assertTrue(false); };
+    probe.onTeardown = [](Probe&) { throwError(); };
+    TestController::addTestCollection("errors").addTest(&probe);
+    TestController::setFilter({"errors.*"});
+
+    const auto xml = TestController::generateJUnitReport();
+
+    CHECK(xml.find("<error message=\"an exception left teardown()\">") != std::string::npos);
+    TestController::setFilter({});
+}
+
+TEST_CASE("a run without tests does not leave an old JUnit report", "[runner]") {
+    const auto file = std::filesystem::temp_directory_path() / "pigeon_pulse_old_report.xml";
+    std::ofstream(file) << "old";
+    const std::string path = file.string();
+    const char* arguments[] = {"tests", "--filter", "no.such.test", "--junit", path.c_str()};
+    std::ostringstream out;
+    std::ostringstream err;
+
+    CHECK(PigeonPulse::runMain(5, arguments, out, err) == 2);
+    CHECK_FALSE(std::filesystem::exists(file));
+    TestController::setFilter({});
 }

@@ -42,6 +42,9 @@ add_library(PigeonPulse
     source/Testable.cpp
     source/TestCollection.cpp
     source/TestController.cpp
+    source/Report.cpp
+    source/Runner.cpp
+    source/Xml.cpp
     "${CMAKE_CURRENT_BINARY_DIR}/generated/Version.cpp"
 )
 add_library(PigeonPulse::PigeonPulse ALIAS PigeonPulse)
