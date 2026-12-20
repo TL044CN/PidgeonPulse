@@ -63,7 +63,8 @@
  * @warning Do not put tests into a static library. The linker removes them, and they do not run.
  *
  * @section pigeonpulse_guide_writing_tests_page_order Order
- * In one source file, tests run in the order in which you write them. A collection runs all its
- * tests before the next collection starts. The order between source files is not defined.
+ * A collection runs all its tests before the next collection starts. In one source file,
+ * collections run in the order in which their names first occur. The tests of one collection run
+ * in the order in which you write them. The order between source files is not defined.
  * Make each test independent of the other tests.
  */

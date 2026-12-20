@@ -35,7 +35,8 @@
  * @snippet assertions.cpp values
  *
  * The two values can have different types:
- * - Integers compare by value. `-1` is not equal to `4294967295U`.
+ * - Integers compare by value. `-1` is not equal to `4294967295U`. This does not apply to `bool`,
+ *   `char`, the wide character types and enumerations. They compare with `==`.
  * - Two C strings compare by their text, not by their address.
  * - All other values compare with `==`.
  *

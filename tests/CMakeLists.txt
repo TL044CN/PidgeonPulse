@@ -12,6 +12,10 @@ endif()
 
 add_executable(PigeonPulse_tests test_pigeon_pulse.cpp)
 target_link_libraries(PigeonPulse_tests PRIVATE PigeonPulse Catch2::Catch2WithMain)
+# The macros and templates of the library must not cause warnings in the code which uses them
+if(NOT MSVC)
+    target_compile_options(PigeonPulse_tests PRIVATE -Wall -Wextra -Werror)
+endif()
 
 include(Catch)
 catch_discover_tests(PigeonPulse_tests)

@@ -327,3 +327,20 @@ TEST_CASE("collections run the tests they own", "[collection]") {
     CHECK(ran);
     CHECK_THROWS_AS(collection.addOwnedTest(nullptr), std::invalid_argument);
 }
+
+TEST_CASE("a C string pointer compares with a literal", "[assert]") {
+    const std::string text = "abc";
+    CHECK(passes([&](Probe& p) { p.assertEq(text.c_str(), "abc"); }));
+    CHECK(passes([&](Probe& p) { p.assertEq("abc", text.c_str()); }));
+    CHECK(passes([&](Probe& p) { p.assertNe(text.c_str(), "abd"); }));
+}
+
+TEST_CASE("byte pointers are printed as addresses", "[print]") {
+    using PigeonPulse::detail::print;
+    const unsigned char bytes[] = {'h', 'i'};
+    const unsigned char* pointer = bytes;
+    const signed char* null = nullptr;
+    CHECK(print(pointer).starts_with("0x"));
+    CHECK(print(bytes) == print(pointer));
+    CHECK(print(null) == "nullptr");
+}

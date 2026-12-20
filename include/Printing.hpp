@@ -47,6 +47,18 @@ std::string_view asText(const T& value) {
 }
 
 /**
+ * @brief Check for a null pointer. An array is never null.
+ */
+template<typename T>
+bool isNull(const T& value) {
+    if constexpr (std::is_pointer_v<T>) {
+        return value == nullptr;
+    } else {
+        return false;
+    }
+}
+
+/**
  * @brief Compare two values the way ASSERT_EQ does
  *
  * Integers of different signedness compare by value. C strings compare by their text.
@@ -56,12 +68,7 @@ bool equals(const A& a, const B& b) {
     if constexpr (Number<A> && Number<B>) {
         return std::cmp_equal(a, b);
     } else if constexpr (CString<A> && CString<B>) {
-        if constexpr (std::is_pointer_v<A>) {
-            if (a == nullptr) return equals(b, nullptr);
-        }
-        if constexpr (std::is_pointer_v<B>) {
-            if (b == nullptr) return false;
-        }
+        if (isNull(a) || isNull(b)) return isNull(a) && isNull(b);
         return asText(a) == asText(b);
     } else {
         return static_cast<bool>(a == b);
@@ -86,6 +93,14 @@ std::string print(const T& value) {
             if (value == nullptr) return "nullptr";
         }
         return '"' + std::string(asText(value)) + '"';
+    } else if constexpr (std::is_pointer_v<std::decay_t<T>>
+                         && !std::is_function_v<std::remove_pointer_t<std::decay_t<T>>>) {
+        // a stream would read unsigned char* and signed char* as C strings, so show the address
+        const volatile void* address = value;
+        if (address == nullptr) return "nullptr";
+        std::ostringstream stream;
+        stream << const_cast<const void*>(address);
+        return stream.str();
     } else if constexpr (std::is_convertible_v<const T&, std::string_view>) {
         return '"' + std::string(std::string_view(value)) + '"';
     } else if constexpr (Streamable<T>) {
