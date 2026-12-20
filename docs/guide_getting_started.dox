@@ -1,0 +1,44 @@
+/**
+ * @file guide_getting_started.dox
+ * @brief Guide from an empty project to the first test
+ */
+
+/**
+ * @page pigeonpulse_guide_getting_started_page Getting Started
+ * @tableofcontents
+ *
+ * You need a C++20 compiler and CMake 3.21 or newer.
+ *
+ * @section pigeonpulse_guide_getting_started_page_add Add the Library
+ * Put the repository into your project, for example as a Git submodule.
+ *
+ * @code{.sh}
+ * git submodule add <repository-url> vendor/PigeonPulse
+ * @endcode
+ *
+ * Your project then has these files:
+ *
+ * @verbatim
+ * my_project/
+ *     CMakeLists.txt
+ *     tests.cpp
+ *     vendor/PigeonPulse/
+ * @endverbatim
+ *
+ * @section pigeonpulse_guide_getting_started_page_cmake CMakeLists.txt
+ * @include quickstart/CMakeLists.txt
+ *
+ * @section pigeonpulse_guide_getting_started_page_tests tests.cpp
+ * You do not write a `main()`. `PigeonPulse::Main` has one.
+ *
+ * @include quickstart/tests.cpp
+ *
+ * @section pigeonpulse_guide_getting_started_page_run Build and Run
+ * @code{.sh}
+ * cmake -B build
+ * cmake --build build
+ * ctest --test-dir build --output-on-failure
+ * @endcode
+ *
+ * To see the report, start the program: `./build/my_tests`.
+ */

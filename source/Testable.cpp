@@ -1,102 +1,100 @@
 #include "Testable.hpp"
 
-namespace PidgeonPulse {
+#include <stdexcept>
+#include <utility>
 
-Testable::Testable(std::string name)
-: mTestName(name), mState(STATE::NOT_RUN) {}
+namespace PigeonPulse {
 
-void Testable::setup(){}
-void Testable::teardown(){}
+Testable::Testable(std::string name) : mTestName(std::move(name)) {}
 
-void Testable::fail(const char* file, int line, bool fatal) {
-    mFailInfos.push_back({file, line, nullptr});
-    mState = mState | STATE::FAIL_BIT;
-    if(fatal == true)
-        throw FatalException(file, line);
+void Testable::setup() {}
+void Testable::teardown() {}
+
+std::string Testable::describe(std::string_view expression, const std::string& details) {
+    if (expression.empty()) return details;
+    return std::string(expression) + "\n" + details;
 }
 
-void Testable::fail() {
-    fail(nullptr, 0, false);
-}
-
-void Testable::fail_with_exception(const char* file, int line, const std::exception_ptr& e, bool fatal) {
-    mState = mState | STATE::FAIL_BIT | STATE::EXCEPTION_BIT;
-    mFailInfos.push_back({file, line, e});
-    if(fatal == true)
-        throw FatalException(file, line);
-}
-
-void Testable::fail_with_exception() {
-    fail_with_exception(nullptr,0,std::current_exception(), true);
-}
-
-void Testable::assert_true(bool condition) {
-    if(condition == false) {
-        fail(__FILENAME__, __LINE__, true);
+void Testable::fail(bool fatal, std::source_location location, std::string message) {
+    mFailed = true;
+    mFailInfos.push_back({location, nullptr, std::move(message)});
+    if (fatal) {
+        throw AbortTest{};
     }
 }
 
-void Testable::assert_false(bool condition) {
-    if(condition == true) {
-        fail(__FILENAME__, __LINE__, true);
+void Testable::failWithException(std::exception_ptr exception, bool fatal, std::source_location location,
+                                 std::string message) {
+    mFailed = true;
+    mThrewException = true;
+    mFailInfos.push_back({location, std::move(exception), std::move(message)});
+    if (fatal) {
+        throw AbortTest{};
     }
 }
 
-std::chrono::duration<double> Testable::get_duration() const {
-    if(static_cast<bool>(mState & STATE::READY_BIT) == false) {
+void Testable::assertTrue(bool condition, std::source_location location, std::string_view expression) {
+    if (!condition) {
+        fail(true, location, describe(expression, "the condition is false"));
+    }
+}
+
+void Testable::assertFalse(bool condition, std::source_location location, std::string_view expression) {
+    if (condition) {
+        fail(true, location, describe(expression, "the condition is true"));
+    }
+}
+
+std::chrono::duration<double> Testable::getDuration() const {
+    if (!mResultReady) {
         throw std::runtime_error("Test has not been run yet.");
     }
-    std::chrono::duration<double> duration = mEndTime - mStartTime;
-    return duration;
+    return mEndTime - mStartTime;
 }
 
-bool Testable::result_ready() const {
-    return static_cast<bool>(mState & STATE::READY_BIT);
-}
+bool Testable::resultReady() const { return mResultReady; }
 
-bool Testable::get_result() const {
-    if(static_cast<bool>(mState & STATE::READY_BIT) == false) {
+bool Testable::getResult() const {
+    if (!mResultReady) {
         throw std::runtime_error("Test has not been run yet.");
     }
-    return mState == STATE::PASSED;
+    return !mFailed;
 }
 
-bool Testable::threw_exception() const {
-    return static_cast<bool>(mState & STATE::EXCEPTION_BIT);
-}
+bool Testable::threwException() const { return mThrewException; }
 
-std::vector<Testable::FailInfo> Testable::get_fail_infos() const {
-    return mFailInfos;
+std::vector<Testable::FailInfo> Testable::getFailInfos() const { return mFailInfos; }
+
+std::string Testable::getName() const { return mTestName; }
+
+bool Testable::runStage(void (Testable::*stage)(), std::string_view name) {
+    try {
+        (this->*stage)();
+        return true;
+    } catch (const AbortTest&) {
+        // the failure has been recorded already
+    } catch (...) {
+        failWithException(std::current_exception(), false, std::source_location{},
+                          "an exception left " + std::string(name) + "()");
+    }
+    return false;
 }
 
 void Testable::operator()() {
-    setup();
-    mState = STATE::IN_PROGRESS;
+    mResultReady = false;
+    mFailed = false;
+    mThrewException = false;
+    mFailInfos.clear();
 
-    mStartTime = std::chrono::high_resolution_clock::now();
-    try {
-        run();
-    } catch(FatalException& e) {
-
-    } catch(...) {
-        fail_with_exception(__FILENAME__, __LINE__, std::current_exception(), false);
+    const bool isSetUp = runStage(&Testable::setup, "setup");
+    mStartTime = std::chrono::steady_clock::now();
+    if (isSetUp) {
+        runStage(&Testable::run, "run");
     }
-    
-    mEndTime = std::chrono::high_resolution_clock::now();
-    mState = mState | STATE::READY_BIT;
-    teardown();
+    mEndTime = std::chrono::steady_clock::now();
+    runStage(&Testable::teardown, "teardown");
+
+    mResultReady = true;
 }
 
-Testable::STATE operator&(Testable::STATE a, Testable::STATE b) {
-    return static_cast<Testable::STATE>(static_cast<uint8_t>(a) & static_cast<uint8_t>(b));
-}
-
-Testable::STATE operator|(Testable::STATE a, Testable::STATE b) {
-    return static_cast<Testable::STATE>(static_cast<uint8_t>(a) | static_cast<uint8_t>(b));
-}
-
-std::string Testable::get_name() const {
-    return mTestName;
-}
-
-}
+} // namespace PigeonPulse

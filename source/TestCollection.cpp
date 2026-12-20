@@ -1,28 +1,31 @@
 #include "TestCollection.hpp"
-#include "TestController.hpp"
-namespace PidgeonPulse {
 
-TestCollection::TestCollection(std::string name): mTestCollectionName(name) {
-    mThreadPool.pause();
-    TestController::getInstance().mTestCollections.push_back(this);
-}
+#include <algorithm>
+#include <ranges>
+#include <stdexcept>
+#include <utility>
 
-TestCollection::~TestCollection() {
-    mTests.clear();
-}
+namespace PigeonPulse {
 
+TestCollection::TestCollection(std::string name) : mTestCollectionName(std::move(name)) {}
 
 std::string TestCollection::createFailReport(Testable* test) {
-    std::string report = "\tTest failed: " + test->get_name() + "\n";
+    std::string report = "\tTest failed: " + test->getName() + "\n";
 
-    for ( auto& failInfo : test->get_fail_infos() ) {
-        report += "\t File: " + std::string(failInfo.file) + ":" + std::to_string(failInfo.line) + "\n";
-        if ( failInfo.exception ) {
+    for (auto& failInfo : test->getFailInfos()) {
+        if (failInfo.location.line() != 0) {
+            report += std::string("\t File: ") + failInfo.location.file_name() + ":"
+                      + std::to_string(failInfo.location.line()) + "\n";
+        }
+        for (const auto line : std::views::split(failInfo.message, '\n')) {
+            if (!failInfo.message.empty()) report += "\t " + std::string(line.begin(), line.end()) + "\n";
+        }
+        if (failInfo.exception) {
             try {
                 std::rethrow_exception(failInfo.exception);
-            } catch ( const std::exception& e ) {
+            } catch (const std::exception& e) {
                 report += std::string("\t Exception: ") + e.what() + "\n";
-            } catch ( ... ) {
+            } catch (...) {
                 report += "\t Exception: Unknown exception\n";
             }
         }
@@ -33,42 +36,44 @@ std::string TestCollection::createFailReport(Testable* test) {
 }
 
 void TestCollection::addTest(Testable* test) {
+    if (test == nullptr) {
+        throw std::invalid_argument("Test must not be null");
+    }
     mTests.push_back(test);
-    mTestFutures.push_back(mThreadPool.queueJob(
-        [test]() {
-            (*test)();
-        })
-    );
+}
+
+void TestCollection::addOwnedTest(std::unique_ptr<Testable> test) {
+    addTest(test.get());
+    mOwnedTests.push_back(std::move(test));
 }
 
 void TestCollection::runTests() {
-    mThreadPool.resume();
-
-    for ( auto& future : mTestFutures ) {
-        future.wait();
+    for (auto* test : mTests) {
+        if (!test->resultReady()) {
+            (*test)();
+        }
     }
 }
 
+std::size_t TestCollection::failedCount() const {
+    return static_cast<std::size_t>(
+        std::ranges::count_if(mTests, [](const Testable* test) { return test->resultReady() && !test->getResult(); }));
+}
+
 std::string TestCollection::generateReport() {
+    runTests();
+
     std::string report = "Test Collection: " + mTestCollectionName + "\n";
 
-    if ( mThreadPool.hasTasks() ) {
-        runTests();
-    }
-
-    uint32_t testCount = mTests.size();
-    uint32_t failedCount = 0;
-
-    for ( auto& test : mTests ) {
-        if ( !test->get_result() ) {
-            failedCount++;
+    for (auto* test : mTests) {
+        if (!test->getResult()) {
             report += createFailReport(test);
         }
     }
 
-    report += "Stats: failed " + std::to_string(failedCount) + " of " + std::to_string(testCount) + " tests\n";
+    report += "Stats: failed " + std::to_string(failedCount()) + " of " + std::to_string(mTests.size()) + " tests\n";
 
     return report;
 }
 
-} // namespace PidgeonPulse
+} // namespace PigeonPulse

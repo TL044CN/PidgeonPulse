@@ -1,8 +1,8 @@
 /**
- * @file Test.hpp
+ * @file Testable.hpp
  * @author TL044CN
  * @brief
- * @version 0.1
+ * @version 0.2
  * @date 2024-04-17
  *
  * @copyright Copyright (c) 2024
@@ -10,278 +10,226 @@
  */
 
 #pragma once
+#include "Assertions.hpp"
+#include "Printing.hpp"
+
 #include <chrono>
-#include <string>
-#include <vector>
 #include <exception>
-#include <sstream>
-#include <iomanip>
+#include <source_location>
+#include <string>
+#include <string_view>
+#include <vector>
 
-#include <cstring>
-#define __FILENAME__ (strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 : __FILE__)
+namespace PigeonPulse {
 
-namespace PidgeonPulse {
+namespace detail {
+struct TestRegistrar;
+}
 
 /**
  * Unit Test base class
  * @brief Unit Test base class
  *
  */
- /**
+/**
   * @brief The Test class represents a base class for unit tests.
   *
   * This class provides a common interface for setting up, tearing down, and running tests.
   * Derived classes should implement the run() method to define the specific test logic.
   */
 class Testable {
-private:
-    /**
-     * @brief The STATE enum represents the possible states of a test.
-     *
-     * The STATE enum represents the possible states of a test.
-     * The state of a test can be one of the following:
-     * - NOT_RUN: The test has not been run yet.
-     * - IN_PROGRESS: The test is currently running.
-     * - PASSED: The test has passed.
-     * - FAILED: The test has failed.
-     * - FAIL_WITH_EXCEPTION: The test has failed with an exception.
-     */
-    enum class STATE {
-        PROGRESS_BIT = 0b0001,
-        READY_BIT = 0b0010,
-        FAIL_BIT = 0b0100,
-        NOT_RUN = 0b0000,
-        EXCEPTION_BIT = 0b1000,
-        IN_PROGRESS = PROGRESS_BIT,
-        FAILED = READY_BIT | FAIL_BIT,
-        FAIL_WITH_EXCEPTION = READY_BIT | FAIL_BIT | EXCEPTION_BIT,
-        PASSED = READY_BIT
-    };
-
-    friend STATE operator&(STATE a, STATE b);
-    friend STATE operator|(STATE a, STATE b);
-
+public:
     /**
      * @brief Information about a test failure.
      *
-     * This struct contains information about a test failure,
-     * including the file and line number where the failure occurred.
+     * Contains where the failure was detected and, if one was thrown, the exception.
      */
     struct FailInfo {
-        const char* file;
-        int line;
-        std::exception_ptr exception;
-    };
-
-    /**
-     * @brief Fatal exception class.
-     *
-     * This class represents a fatal exception that is thrown when a test fails.
-     */
-    class FatalException : public std::exception {
-    public:
-        FatalException(const char* file, int line): mFile(file), mLine(line) {
-            std::ostringstream oss;
-            oss << "Fatal exception : " << std::quoted(mFile) << " : " << mLine;
-            mWhat = oss.str().c_str();
-        }
-
-        /**
-         * @brief Get the exception message.
-         *
-         * @return const char* the exception message.
-         */
-        const char* what() const noexcept override {
-            return mWhat.c_str();
-        }
-
-        /**
-         * @brief Get the file where the exception occurred.
-         *
-         * @return const char* the file where the exception occurred.
-         */
-        const char* file() const noexcept {
-            return mFile;
-        }
-
-        /**
-         * @brief Get the line number where the exception occurred.
-         *
-         * @return int the line number where the exception occurred.
-         */
-        int line() const noexcept {
-            return mLine;
-        }
-
-    private:
-        const char* mFile;
-        int mLine;
-
-        std::string mWhat;
+        std::source_location location; ///< Where the failure was detected, line 0 if that is not known.
+        std::exception_ptr exception;  ///< The exception, or null.
+        std::string message;           ///< What failed, can have more than one line.
     };
 
 private:
-    STATE mState = STATE::NOT_RUN;
-    std::chrono::time_point<std::chrono::high_resolution_clock> mStartTime;
-    std::chrono::time_point<std::chrono::high_resolution_clock> mEndTime;
+    /**
+     * @brief Thrown to leave a test after a fatal failure.
+     *
+     * Deliberately not derived from std::exception, so that tests do not catch it by accident.
+     */
+    struct AbortTest {};
+
+    friend struct detail::TestRegistrar;
+
+    bool mResultReady = false;
+    bool mFailed = false;
+    bool mThrewException = false;
+    std::chrono::steady_clock::time_point mStartTime;
+    std::chrono::steady_clock::time_point mEndTime;
     std::string mTestName;
     std::vector<FailInfo> mFailInfos;
 
+    /**
+     * @brief Call one stage of the test and record everything it throws.
+     *
+     * @param stage the member function to call
+     * @param name name of the stage, for the report
+     * @return true the stage ran to its end
+     */
+    bool runStage(void (Testable::*stage)(), std::string_view name);
+
+    /**
+     * @brief Put the source text of an assertion in front of the details of its failure.
+     */
+    static std::string describe(std::string_view expression, const std::string& details);
+
 protected:
     /**
-     * @brief Mark the test as failed.
-     *
-     * This method is called to mark the test as failed.
-     * It records the file and line number where the failure occurred.
-     *
-     * @param file the file where the failure occurred.
-     * @param line the line number where the failure occurred.
-     * @param fatal whether the failure is fatal.
+     * @brief Construct a test without a name, for fixtures. TEST_F sets the name.
      */
-    void fail(const char* file, int line, bool fatal = true);
+    Testable() = default;
 
     /**
      * @brief Mark the test as failed.
      *
-     * This method is called to mark the test as failed.
-     * It records the file and line number where the failure occurred.
+     * @param fatal whether to leave the test immediately.
+     * @param location where the failure occurred, defaults to the caller.
+     * @param message text for the report.
      */
-    void fail();
+    void fail(bool fatal = false, std::source_location location = std::source_location::current(),
+              std::string message = {});
 
     /**
      * @brief Mark the test as failed with an exception.
-     * @note This method has to be called from within a catch block.
      *
-     * This method is called to mark the test as failed with an exception.
-     *
-     * @param file the file where the failure occurred.
-     * @param line the line number where the failure occurred.
-     * @param e the exception that caused the test to fail.
-     * @param fatal whether the failure is fatal.
+     * @param exception the exception that caused the failure, defaults to the one being handled.
+     * @param fatal whether to leave the test immediately.
+     * @param location where the failure occurred, defaults to the caller.
+     * @param message text for the report.
      */
-    void fail_with_exception(const char* file, int line, const std::exception_ptr& e, bool fatal = true);
-
-    /**
-     * @brief Mark the test as failed with an exception.
-     * @note This method has to be called from within a catch block.
-     *
-     * This method is called to mark the test as failed with an exception.
-     */
-    void fail_with_exception();
-
+    void failWithException(std::exception_ptr exception = std::current_exception(), bool fatal = true,
+                           std::source_location location = std::source_location::current(), std::string message = {});
 
     /**
      * @brief Assert that a condition is true.
      *
-     * This method is called to assert that a condition is true.
-     * If the condition is false, the test is marked as failed.
-     *
      * @param condition the condition to assert.
+     * @param location where the assertion is, defaults to the caller.
+     * @param expression source text of the assertion, for the report.
      */
-    void assert_true(bool condition);
+    void assertTrue(bool condition, std::source_location location = std::source_location::current(),
+                    std::string_view expression = {});
 
     /**
      * @brief Assert that a condition is false.
      *
-     * This method is called to assert that a condition is false.
-     * If the condition is true, the test is marked as failed.
-     *
      * @param condition the condition to assert.
+     * @param location where the assertion is, defaults to the caller.
+     * @param expression source text of the assertion, for the report.
      */
-    void assert_false(bool condition);
+    void assertFalse(bool condition, std::source_location location = std::source_location::current(),
+                     std::string_view expression = {});
 
     /**
      * @brief Assert that two values are equal.
      *
-     * This method is called to assert that two values are equal.
-     * If the values are not equal, the test is marked as failed.
+     * Integers of different signedness compare by value. C strings compare by their text.
      *
-     * @tparam T the type of the values to compare.
+     * @tparam A the type of the first value.
+     * @tparam B the type of the second value.
      * @param a the first value to compare.
      * @param b the second value to compare.
+     * @param location where the assertion is, defaults to the caller.
+     * @param expression source text of the assertion, for the report.
      */
-    template<typename T>
-    void assert_eq(const T& a, const T& b) {
-        if ( a != b ) {
-            fail(__FILENAME__, __LINE__, true);
+    template<typename A, typename B>
+    void assertEq(const A& a, const B& b, std::source_location location = std::source_location::current(),
+                  std::string_view expression = {}) {
+        if (!detail::equals(a, b)) {
+            fail(true, location, describe(expression, "left: " + detail::print(a) + "\nright: " + detail::print(b)));
         }
     }
 
     /**
      * @brief Assert that two values are not equal.
      *
-     * This method is called to assert that two values are not equal.
-     * If the values are equal, the test is marked as failed.
+     * Compares like assertEq().
      *
-     * @tparam T the type of the values to compare.
+     * @tparam A the type of the first value.
+     * @tparam B the type of the second value.
      * @param a the first value to compare.
      * @param b the second value to compare.
+     * @param location where the assertion is, defaults to the caller.
+     * @param expression source text of the assertion, for the report.
      */
-    template<typename T>
-    void assert_ne(const T& a, const T& b) {
-        if ( a == b ) {
-            fail(__FILENAME__, __LINE__, true);
+    template<typename A, typename B>
+    void assertNe(const A& a, const B& b, std::source_location location = std::source_location::current(),
+                  std::string_view expression = {}) {
+        if (detail::equals(a, b)) {
+            fail(true, location, describe(expression, "both: " + detail::print(a)));
         }
     }
 
     /**
      * @brief Assert that a function throws an exception of a specific type.
      *
-     * This method is called to assert that a function throws an exception of a specific type.
-     * If the function does not throw the expected exception, the test is marked as failed.
-     *
-     * @tparam Func the type of the function to call.
      * @tparam Ex the type of the exception to expect.
      * @param function the function to call.
-     * @param expected_exception the expected exception type.
+     * @param location where the assertion is, defaults to the caller.
+     * @param expression source text of the assertion, for the report.
      */
-    template<typename Func, typename Ex>
-    void assert_throw(Func function, Ex expected_exception) {
+    template<typename Ex, typename Func>
+    void assertThrow(Func&& function, std::source_location location = std::source_location::current(),
+                     std::string_view expression = {}) {
         try {
             function();
-            fail(__FILENAME__, __LINE__, true);
-        } catch ( Ex& ) {
-
-        } catch ( ... ) {
-            fail_with_exception(__FILENAME__, __LINE__, std::current_exception(), true);
+        } catch (const AbortTest&) {
+            throw;
+        } catch (const Ex&) {
+            return;
+        } catch (...) {
+            failWithException(std::current_exception(), true, location, describe(expression, "threw a different type"));
         }
+        fail(true, location, describe(expression, "nothing was thrown"));
     }
 
     /**
      * @brief Assert that a function does not throw an exception.
      *
-     * This method is called to assert that a function does not throw an exception.
-     * If the function throws an exception, the test is marked as failed.
-     *
-     * @tparam Func the type of the function to call.
      * @param function the function to call.
+     * @param location where the assertion is, defaults to the caller.
+     * @param expression source text of the assertion, for the report.
      */
     template<typename Func>
-    void assert_no_throw(Func function) {
+    void assertNoThrow(Func&& function, std::source_location location = std::source_location::current(),
+                       std::string_view expression = {}) {
         try {
             function();
-        } catch ( ... ) {
-            fail_with_exception(__FILENAME__, __LINE__, std::current_exception(), true);
+        } catch (const AbortTest&) {
+            throw;
+        } catch (...) {
+            failWithException(std::current_exception(), true, location,
+                              describe(expression, "an exception was thrown"));
         }
     }
 
     /**
      * @brief Assert that a function throws an exception.
      *
-     * This method is called to assert that a function throws an exception.
-     * If the function does not throw an exception, the test is marked as failed.
-     *
-     * @tparam Func the type of the function to call.
      * @param function the function to call.
+     * @param location where the assertion is, defaults to the caller.
+     * @param expression source text of the assertion, for the report.
      */
     template<typename Func>
-    void assert_any_throw(Func function) {
+    void assertAnyThrow(Func&& function, std::source_location location = std::source_location::current(),
+                        std::string_view expression = {}) {
         try {
             function();
-            fail(__FILENAME__, __LINE__, true);
-        } catch ( ... ) {
-
+        } catch (const AbortTest&) {
+            throw;
+        } catch (...) {
+            return;
         }
+        fail(true, location, describe(expression, "nothing was thrown"));
     }
 
 public:
@@ -290,7 +238,7 @@ public:
      *
      * This is the default constructor for the Test class.
      */
-    Testable(std::string name);
+    explicit Testable(std::string name);
 
     /**
      * @brief Destroy the Test object.
@@ -321,7 +269,6 @@ public:
      * This method must be implemented by derived classes to define the specific test logic.
      * It should contain the code that executes the test and verifies the expected behavior.
      *
-     * @return * void
      */
     virtual void run() = 0;
 
@@ -330,7 +277,7 @@ public:
      *
      * @return std::chrono::duration<double> the duration of the test.
      */
-    std::chrono::duration<double> get_duration() const;
+    std::chrono::duration<double> getDuration() const;
 
     /**
      * @brief Check if the test was run.
@@ -338,7 +285,7 @@ public:
      * @return true test was run.
      * @return false test was not run.
      */
-    bool result_ready() const;
+    bool resultReady() const;
 
     /**
      * @brief Get the result of the test.
@@ -346,7 +293,7 @@ public:
      * @return true the test passed.
      * @return false the test failed.
      */
-    bool get_result() const;
+    bool getResult() const;
 
     /**
      * @brief Check if the test threw an exception.
@@ -354,32 +301,30 @@ public:
      * @return true the test threw an exception.
      * @return false the test did not throw an exception.
      */
-    bool threw_exception() const;
+    bool threwException() const;
 
     /**
      * @brief Get all the fail infos.
      * 
      * @return std::vector<FailInfo> the fail infos.
      */
-    std::vector<FailInfo> get_fail_infos() const;
+    std::vector<FailInfo> getFailInfos() const;
 
     /**
      * @brief Get the name of the test.
      *
      * @return std::string the name of the test.
      */
-    std::string get_name() const;
+    std::string getName() const;
 
     /**
      * @brief Run the test.
      *
-     * This method is called to run the test.
-     * It calls the setup() method, the run() method, and the teardown() method in sequence.
+     * Calls setup(), run() and teardown(). Nothing thrown by them escapes, it is recorded
+     * as a failure instead. run() is skipped if setup() did not finish, teardown() is always called.
+     * Running a test again discards the previous result.
      */
     void operator()();
 };
-
-Testable::STATE operator&(Testable::STATE a, Testable::STATE b);
-Testable::STATE operator|(Testable::STATE a, Testable::STATE b);
 
 }

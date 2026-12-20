@@ -1,0 +1,28 @@
+/**
+ * @file mainpage.dox
+ * @brief Main documentation page of PigeonPulse
+ */
+
+/**
+ * @mainpage PigeonPulse: Unit Test Library
+ * **PigeonPulse** is a unit test library in C++20. A test looks like this:
+ *
+ * @code{.cpp}
+ * #include "PigeonPulse.hpp"
+ *
+ * TEST(math, addition) { ASSERT_EQ(1 + 1, 2); }
+ * @endcode
+ *
+ * ## Documentation
+ * - **[Getting Started](@ref pigeonpulse_guide_getting_started_page)** - a complete project from zero
+ * - **[Writing Tests](@ref pigeonpulse_guide_writing_tests_page)** - tests, fixtures and classes
+ * - **[Assertions](@ref pigeonpulse_guide_assertions_page)** - check values and exceptions
+ * - **[Running Tests](@ref pigeonpulse_guide_running_page)** - the report, the exit code and your own main
+ * - **[Build System](@ref pigeonpulse_guide_buildsystem_page)** - targets and options
+ * - **[Versioning](@ref pigeonpulse_guide_versioning_page)** - the version number and tags
+ *
+ * ## Parts of the Library
+ * - A test is an object of a class that derives from PigeonPulse::Testable.
+ * - A PigeonPulse::TestCollection holds tests and runs them one at a time.
+ * - The PigeonPulse::TestController holds all collections and makes the report.
+ */
