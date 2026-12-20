@@ -12,14 +12,21 @@
 
 #include <concepts>
 #include <cstddef>
+#include <cstdlib>
 #include <limits>
+#include <memory>
 #include <ostream>
 #include <ranges>
 #include <sstream>
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <typeinfo>
 #include <utility>
+
+#if __has_include(<cxxabi.h>)
+#include <cxxabi.h>
+#endif
 
 namespace PigeonPulse::detail {
 
@@ -76,6 +83,21 @@ bool equals(const A& a, const B& b) {
 }
 
 /**
+ * @brief Make a readable name from type information
+ *
+ * GCC and Clang give a mangled name, which this function demangles.
+ */
+inline std::string typeName(const std::type_info& type) {
+#if __has_include(<cxxabi.h>)
+    int status = 0;
+    const std::unique_ptr<char, void (*)(void*)> name(abi::__cxa_demangle(type.name(), nullptr, nullptr, &status),
+                                                      std::free);
+    if (status == 0) return name.get();
+#endif
+    return type.name();
+}
+
+/**
  * @brief Make the text of a value for a failure message
  */
 template<typename T>
@@ -118,7 +140,11 @@ std::string print(const T& value) {
         }
         return text + "}";
     } else {
+#if defined(__cpp_rtti) || defined(_CPPRTTI)
+        return "<unprintable " + typeName(typeid(value)) + ">";
+#else
         return "<unprintable>";
+#endif
     }
 }
 

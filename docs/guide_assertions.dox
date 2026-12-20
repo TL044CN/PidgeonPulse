@@ -49,7 +49,13 @@
  *
  * @section pigeonpulse_guide_assertions_page_print Your Own Types
  * A failed `ASSERT_EQ` or `ASSERT_NE` shows the values. Give your type an `operator<<` to show it.
- * Without it, the report shows `<unprintable>`. Containers show their elements.
+ * Without it, the report shows the name of the type, for example `<unprintable Point>`.
+ * Containers show their elements.
+ *
+ * - The name includes the namespaces of the type.
+ * - For a class with virtual functions, it is the name of the actual class of the object.
+ * - The exact spelling of template names depends on the compiler.
+ * - Without run-time type information (`-fno-rtti`), the report shows `<unprintable>`.
  *
  * @snippet assertions.cpp printable
  *

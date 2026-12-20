@@ -297,7 +297,8 @@ TEST_CASE("values have a readable text", "[print]") {
     CHECK(print(0.1) == "0.10000000000000001");
     CHECK(print(Colour::green) == "1");
     CHECK(print(std::vector<std::string>{"a", "b"}) == "{\"a\", \"b\"}");
-    CHECK(print(Opaque{}) == "<unprintable>");
+    CHECK(print(Opaque{}).starts_with("<unprintable "));
+    CHECK(print(Opaque{}).find("Opaque") != std::string::npos);
 }
 
 TEST_CASE("the report shows the expression and both values", "[report]") {
@@ -343,4 +344,19 @@ TEST_CASE("byte pointers are printed as addresses", "[print]") {
     CHECK(print(pointer).starts_with("0x"));
     CHECK(print(bytes) == print(pointer));
     CHECK(print(null) == "nullptr");
+}
+
+namespace shapes {
+struct Shape { virtual ~Shape() = default; };
+struct Circle : Shape {};
+struct Square {};
+} // namespace shapes
+
+TEST_CASE("unprintable values show their type", "[print]") {
+    using PigeonPulse::detail::print;
+    CHECK(print(shapes::Square{}) == "<unprintable shapes::Square>");
+    const shapes::Circle circle;
+    const shapes::Shape& shape = circle;
+    CHECK(print(shape) == "<unprintable shapes::Circle>");
+    CHECK(print(std::vector<shapes::Square>(2)) == "{<unprintable shapes::Square>, <unprintable shapes::Square>}");
 }
