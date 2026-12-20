@@ -8,7 +8,7 @@ endif()
 function(check text expected_file)
     string(REPLACE "\r" "" text "${text}")
     string(REGEX REPLACE "File: [^\n]*failing\\.cpp" "File: failing.cpp" text "${text}")
-    string(REGEX REPLACE "PigeonPulse [0-9]+\\.[0-9]+\\.[0-9]+" "PigeonPulse 4.2.0" text "${text}")
+    string(REGEX REPLACE "PigeonPulse [0-9]+\\.[0-9]+\\.[0-9]+" "PigeonPulse 4.3.0" text "${text}")
     string(REGEX REPLACE "[0-9]+\\.[0-9]+ ms" "0.012 ms" text "${text}")
     string(REGEX REPLACE "time=\"[0-9.]+\"" "time=\"0.000012\"" text "${text}")
 

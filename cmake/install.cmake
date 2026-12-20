@@ -1,9 +1,9 @@
 # Install rules. Each MAJOR.MINOR version has its own directories, so that versions can be installed side by side:
 #
-#   include/PigeonPulse-4.1/            headers
-#   lib/libPigeonPulse.so.4.1.7         shared library (BUILD_SHARED_LIBS=ON)
-#   lib/PigeonPulse-4.1/                static libraries
-#   lib/cmake/PigeonPulse-4.1/          files for find_package()
+#   include/PigeonPulse-4.3/            headers
+#   lib/libPigeonPulse.so.4.3.7         shared library (BUILD_SHARED_LIBS=ON)
+#   lib/PigeonPulse-4.3/                static libraries
+#   lib/cmake/PigeonPulse-4.3/          files for find_package()
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 

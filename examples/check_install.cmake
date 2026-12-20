@@ -25,7 +25,7 @@ run(${CMAKE_CTEST_COMMAND} --test-dir ${WORK_DIR}/build -C Release --output-on-f
 # The FetchContent example has to take the installed package. It asks for one certain version, so put in the
 # version which is being tested.
 file(READ ${SOURCE_DIR}/examples/fetch/CMakeLists.txt fetch_lists)
-string(REPLACE "FIND_PACKAGE_ARGS 4.2" "FIND_PACKAGE_ARGS ${VERSION}" fetch_lists "${fetch_lists}")
+string(REPLACE "FIND_PACKAGE_ARGS 4.3" "FIND_PACKAGE_ARGS ${VERSION}" fetch_lists "${fetch_lists}")
 file(WRITE ${WORK_DIR}/fetch/CMakeLists.txt "${fetch_lists}")
 file(COPY ${SOURCE_DIR}/examples/quickstart/tests.cpp DESTINATION ${WORK_DIR}/fetch)
 

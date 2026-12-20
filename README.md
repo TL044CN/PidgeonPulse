@@ -6,7 +6,7 @@ Needs C++20 and CMake 3.21.
 
 # Quick Start
 
-This `CMakeLists.txt` uses a PigeonPulse 4.2 that is installed on the system. If there is none,
+This `CMakeLists.txt` uses a PigeonPulse 4.3 that is installed on the system. If there is none,
 it downloads PigeonPulse from GitHub. It needs CMake 3.24.
 
 ```cmake
@@ -17,9 +17,9 @@ include(FetchContent)
 FetchContent_Declare(
     PigeonPulse
     GIT_REPOSITORY https://github.com/tl044cn/PidgeonPulse.git
-    GIT_TAG 4.2
-    # search the system for an installed version 4.2 first, and only download if there is none
-    FIND_PACKAGE_ARGS 4.2 CONFIG
+    GIT_TAG 4.3
+    # search the system for an installed version 4.3 first, and only download if there is none
+    FIND_PACKAGE_ARGS 4.3 CONFIG
 )
 FetchContent_MakeAvailable(PigeonPulse)
 
