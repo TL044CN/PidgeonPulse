@@ -1,0 +1,110 @@
+/**
+ * @file Printing.hpp
+ * @author TL044CN
+ * @brief Comparison of values and their text for failure messages
+ * @version 0.1
+ * @date 2026-12-20
+ *
+ * @copyright Copyright (c) 2026
+ *
+ */
+#pragma once
+
+#include <concepts>
+#include <cstddef>
+#include <limits>
+#include <ostream>
+#include <ranges>
+#include <sstream>
+#include <string>
+#include <string_view>
+#include <type_traits>
+#include <utility>
+
+namespace PigeonPulse::detail {
+
+template<typename T>
+concept CString = std::is_same_v<std::decay_t<T>, char*> || std::is_same_v<std::decay_t<T>, const char*>;
+
+template<typename T>
+concept Streamable = requires(std::ostream& stream, const T& value) { stream << value; };
+
+template<typename T>
+concept Number = std::integral<T> && !std::same_as<T, bool> && !std::same_as<T, char> && !std::same_as<T, wchar_t>
+                 && !std::same_as<T, char8_t> && !std::same_as<T, char16_t> && !std::same_as<T, char32_t>;
+
+/**
+ * @brief Make the text of a C string, a character array does not need a terminator
+ */
+template<CString T>
+std::string_view asText(const T& value) {
+    if constexpr (std::is_array_v<T>) {
+        const std::string_view all(value, std::extent_v<T>);
+        return all.substr(0, all.find('\0'));
+    } else {
+        return value;
+    }
+}
+
+/**
+ * @brief Compare two values the way ASSERT_EQ does
+ *
+ * Integers of different signedness compare by value. C strings compare by their text.
+ */
+template<typename A, typename B>
+bool equals(const A& a, const B& b) {
+    if constexpr (Number<A> && Number<B>) {
+        return std::cmp_equal(a, b);
+    } else if constexpr (CString<A> && CString<B>) {
+        if constexpr (std::is_pointer_v<A>) {
+            if (a == nullptr) return equals(b, nullptr);
+        }
+        if constexpr (std::is_pointer_v<B>) {
+            if (b == nullptr) return false;
+        }
+        return asText(a) == asText(b);
+    } else {
+        return static_cast<bool>(a == b);
+    }
+}
+
+/**
+ * @brief Make the text of a value for a failure message
+ */
+template<typename T>
+std::string print(const T& value) {
+    if constexpr (std::is_same_v<T, std::nullptr_t>) {
+        return "nullptr";
+    } else if constexpr (std::is_same_v<T, bool>) {
+        return value ? "true" : "false";
+    } else if constexpr (std::is_same_v<T, char>) {
+        return std::string("'") + value + "'";
+    } else if constexpr (std::is_same_v<T, signed char> || std::is_same_v<T, unsigned char>) {
+        return std::to_string(value);
+    } else if constexpr (CString<T>) {
+        if constexpr (std::is_pointer_v<T>) {
+            if (value == nullptr) return "nullptr";
+        }
+        return '"' + std::string(asText(value)) + '"';
+    } else if constexpr (std::is_convertible_v<const T&, std::string_view>) {
+        return '"' + std::string(std::string_view(value)) + '"';
+    } else if constexpr (Streamable<T>) {
+        std::ostringstream stream;
+        if constexpr (std::is_floating_point_v<T>) stream.precision(std::numeric_limits<T>::max_digits10);
+        stream << value;
+        return stream.str();
+    } else if constexpr (std::is_enum_v<T>) {
+        return print(static_cast<std::underlying_type_t<T>>(value));
+    } else if constexpr (std::ranges::input_range<const T&>) {
+        std::string text = "{";
+        for (const auto& element : value) {
+            if (text.size() > 1) text += ", ";
+            text += print(element);
+        }
+        return text + "}";
+    } else {
+        return "<unprintable>";
+    }
+}
+
+} // namespace PigeonPulse::detail

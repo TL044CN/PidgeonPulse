@@ -22,7 +22,8 @@
  *
  * `fail()` always makes the test fail.
  *
- * The two values of `ASSERT_EQ` and `ASSERT_NE` must have the same type.
+ * The values of `ASSERT_EQ` and `ASSERT_NE` can have different types. Integers compare by value and
+ * C strings compare by their text. The report shows the values.
  * Put parentheses around an argument of `ASSERT_EQ`, `ASSERT_NE` or `ASSERT_THROW` if it has a comma
  * that no parentheses enclose.
  *

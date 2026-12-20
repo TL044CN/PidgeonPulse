@@ -10,32 +10,38 @@ Testable::Testable(std::string name) : mTestName(std::move(name)) {}
 void Testable::setup() {}
 void Testable::teardown() {}
 
-void Testable::fail(bool fatal, std::source_location location) {
+std::string Testable::describe(std::string_view expression, const std::string& details) {
+    if (expression.empty()) return details;
+    return std::string(expression) + "\n" + details;
+}
+
+void Testable::fail(bool fatal, std::source_location location, std::string message) {
     mFailed = true;
-    mFailInfos.push_back({location, nullptr});
+    mFailInfos.push_back({location, nullptr, std::move(message)});
     if (fatal) {
         throw AbortTest{};
     }
 }
 
-void Testable::failWithException(std::exception_ptr exception, bool fatal, std::source_location location) {
+void Testable::failWithException(std::exception_ptr exception, bool fatal, std::source_location location,
+                                 std::string message) {
     mFailed = true;
     mThrewException = true;
-    mFailInfos.push_back({location, std::move(exception)});
+    mFailInfos.push_back({location, std::move(exception), std::move(message)});
     if (fatal) {
         throw AbortTest{};
     }
 }
 
-void Testable::assertTrue(bool condition, std::source_location location) {
+void Testable::assertTrue(bool condition, std::source_location location, std::string_view expression) {
     if (!condition) {
-        fail(true, location);
+        fail(true, location, describe(expression, "the condition is false"));
     }
 }
 
-void Testable::assertFalse(bool condition, std::source_location location) {
+void Testable::assertFalse(bool condition, std::source_location location, std::string_view expression) {
     if (condition) {
-        fail(true, location);
+        fail(true, location, describe(expression, "the condition is true"));
     }
 }
 

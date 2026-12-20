@@ -262,3 +262,51 @@ TEST_CASE("the version is readable and part of the report", "[version]") {
     CHECK(version.toString() == "4.1.3");
     CHECK(TestController::generateReport().find(PigeonPulse::cProjectVersion.toString()) != std::string::npos);
 }
+
+TEST_CASE("values of different types compare by meaning", "[assert]") {
+    CHECK(passes([](Probe& p) { p.assertEq(std::vector<int>{1, 2, 3}.size(), 3); }));
+    CHECK_FALSE(passes([](Probe& p) { p.assertEq(-1, 4294967295U); }));
+    CHECK(passes([](Probe& p) { p.assertNe(-1, 4294967295U); }));
+    CHECK(passes([](Probe& p) { p.assertEq(std::string("abc"), "abc"); }));
+    const char first[] = "abc";
+    const char* second = "abc";
+    const char* null = nullptr;
+    CHECK(passes([&](Probe& p) { p.assertEq(first, second); }));
+    CHECK(passes([&](Probe& p) { p.assertEq(null, null); }));
+    CHECK_FALSE(passes([&](Probe& p) { p.assertEq(null, second); }));
+    CHECK_FALSE(passes([&](Probe& p) { p.assertEq(second, null); }));
+}
+
+TEST_CASE("values have a readable text", "[print]") {
+    using PigeonPulse::detail::print;
+    enum class Colour {
+        red,
+        green
+    };
+    struct Opaque {};
+    const char* null = nullptr;
+    CHECK(print(42) == "42");
+    CHECK(print(true) == "true");
+    CHECK(print('x') == "'x'");
+    CHECK(print(static_cast<unsigned char>(7)) == "7");
+    CHECK(print(std::string("a")) == "\"a\"");
+    CHECK(print("a") == "\"a\"");
+    CHECK(print(null) == "nullptr");
+    CHECK(print(nullptr) == "nullptr");
+    CHECK(print(0.1) == "0.10000000000000001");
+    CHECK(print(Colour::green) == "1");
+    CHECK(print(std::vector<std::string>{"a", "b"}) == "{\"a\", \"b\"}");
+    CHECK(print(Opaque{}) == "<unprintable>");
+}
+
+TEST_CASE("the report shows the expression and both values", "[report]") {
+    Probe probe("sizes");
+    probe.onRun = [](Probe& p) {
+        const std::vector<int> values{1, 2};
+        p.assertEq(values.size(), 3, std::source_location::current(), "ASSERT_EQ(values.size(), 3)");
+    };
+    TestCollection collection("messages");
+    collection.addTest(&probe);
+    const auto report = collection.generateReport();
+    CHECK(report.find("\t ASSERT_EQ(values.size(), 3)\n\t left: 2\n\t right: 3\n") != std::string::npos);
+}

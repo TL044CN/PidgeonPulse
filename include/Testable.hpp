@@ -11,11 +11,13 @@
 
 #pragma once
 #include "Assertions.hpp"
+#include "Printing.hpp"
 
 #include <chrono>
 #include <exception>
 #include <source_location>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace PigeonPulse {
@@ -41,6 +43,7 @@ public:
     struct FailInfo {
         std::source_location location; ///< Where the failure was detected.
         std::exception_ptr exception;  ///< The exception, or null.
+        std::string message;           ///< What failed, can have more than one line.
     };
 
 private:
@@ -68,14 +71,21 @@ private:
      */
     bool runStage(void (Testable::*stage)(), const std::source_location& location);
 
+    /**
+     * @brief Put the source text of an assertion in front of the details of its failure.
+     */
+    static std::string describe(std::string_view expression, const std::string& details);
+
 protected:
     /**
      * @brief Mark the test as failed.
      *
      * @param fatal whether to leave the test immediately.
      * @param location where the failure occurred, defaults to the caller.
+     * @param message text for the report.
      */
-    void fail(bool fatal = false, std::source_location location = std::source_location::current());
+    void fail(bool fatal = false, std::source_location location = std::source_location::current(),
+              std::string message = {});
 
     /**
      * @brief Mark the test as failed with an exception.
@@ -83,53 +93,68 @@ protected:
      * @param exception the exception that caused the failure, defaults to the one being handled.
      * @param fatal whether to leave the test immediately.
      * @param location where the failure occurred, defaults to the caller.
+     * @param message text for the report.
      */
     void failWithException(std::exception_ptr exception = std::current_exception(), bool fatal = true,
-                           std::source_location location = std::source_location::current());
+                           std::source_location location = std::source_location::current(), std::string message = {});
 
     /**
      * @brief Assert that a condition is true.
      *
      * @param condition the condition to assert.
      * @param location where the assertion is, defaults to the caller.
+     * @param expression source text of the assertion, for the report.
      */
-    void assertTrue(bool condition, std::source_location location = std::source_location::current());
+    void assertTrue(bool condition, std::source_location location = std::source_location::current(),
+                    std::string_view expression = {});
 
     /**
      * @brief Assert that a condition is false.
      *
      * @param condition the condition to assert.
      * @param location where the assertion is, defaults to the caller.
+     * @param expression source text of the assertion, for the report.
      */
-    void assertFalse(bool condition, std::source_location location = std::source_location::current());
+    void assertFalse(bool condition, std::source_location location = std::source_location::current(),
+                     std::string_view expression = {});
 
     /**
      * @brief Assert that two values are equal.
      *
-     * @tparam T the type of the values to compare.
+     * Integers of different signedness compare by value. C strings compare by their text.
+     *
+     * @tparam A the type of the first value.
+     * @tparam B the type of the second value.
      * @param a the first value to compare.
      * @param b the second value to compare.
      * @param location where the assertion is, defaults to the caller.
+     * @param expression source text of the assertion, for the report.
      */
-    template<typename T>
-    void assertEq(const T& a, const T& b, std::source_location location = std::source_location::current()) {
-        if (a != b) {
-            fail(true, location);
+    template<typename A, typename B>
+    void assertEq(const A& a, const B& b, std::source_location location = std::source_location::current(),
+                  std::string_view expression = {}) {
+        if (!detail::equals(a, b)) {
+            fail(true, location, describe(expression, "left: " + detail::print(a) + "\nright: " + detail::print(b)));
         }
     }
 
     /**
      * @brief Assert that two values are not equal.
      *
-     * @tparam T the type of the values to compare.
+     * Compares like assertEq().
+     *
+     * @tparam A the type of the first value.
+     * @tparam B the type of the second value.
      * @param a the first value to compare.
      * @param b the second value to compare.
      * @param location where the assertion is, defaults to the caller.
+     * @param expression source text of the assertion, for the report.
      */
-    template<typename T>
-    void assertNe(const T& a, const T& b, std::source_location location = std::source_location::current()) {
-        if (a == b) {
-            fail(true, location);
+    template<typename A, typename B>
+    void assertNe(const A& a, const B& b, std::source_location location = std::source_location::current(),
+                  std::string_view expression = {}) {
+        if (detail::equals(a, b)) {
+            fail(true, location, describe(expression, "both: " + detail::print(a)));
         }
     }
 
@@ -139,9 +164,11 @@ protected:
      * @tparam Ex the type of the exception to expect.
      * @param function the function to call.
      * @param location where the assertion is, defaults to the caller.
+     * @param expression source text of the assertion, for the report.
      */
     template<typename Ex, typename Func>
-    void assertThrow(Func&& function, std::source_location location = std::source_location::current()) {
+    void assertThrow(Func&& function, std::source_location location = std::source_location::current(),
+                     std::string_view expression = {}) {
         try {
             function();
         } catch (const AbortTest&) {
@@ -149,9 +176,9 @@ protected:
         } catch (const Ex&) {
             return;
         } catch (...) {
-            failWithException(std::current_exception(), true, location);
+            failWithException(std::current_exception(), true, location, describe(expression, "threw a different type"));
         }
-        fail(true, location);
+        fail(true, location, describe(expression, "nothing was thrown"));
     }
 
     /**
@@ -159,15 +186,18 @@ protected:
      *
      * @param function the function to call.
      * @param location where the assertion is, defaults to the caller.
+     * @param expression source text of the assertion, for the report.
      */
     template<typename Func>
-    void assertNoThrow(Func&& function, std::source_location location = std::source_location::current()) {
+    void assertNoThrow(Func&& function, std::source_location location = std::source_location::current(),
+                       std::string_view expression = {}) {
         try {
             function();
         } catch (const AbortTest&) {
             throw;
         } catch (...) {
-            failWithException(std::current_exception(), true, location);
+            failWithException(std::current_exception(), true, location,
+                              describe(expression, "an exception was thrown"));
         }
     }
 
@@ -176,9 +206,11 @@ protected:
      *
      * @param function the function to call.
      * @param location where the assertion is, defaults to the caller.
+     * @param expression source text of the assertion, for the report.
      */
     template<typename Func>
-    void assertAnyThrow(Func&& function, std::source_location location = std::source_location::current()) {
+    void assertAnyThrow(Func&& function, std::source_location location = std::source_location::current(),
+                        std::string_view expression = {}) {
         try {
             function();
         } catch (const AbortTest&) {
@@ -186,7 +218,7 @@ protected:
         } catch (...) {
             return;
         }
-        fail(true, location);
+        fail(true, location, describe(expression, "nothing was thrown"));
     }
 
 public:
