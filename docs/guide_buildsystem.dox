@@ -37,7 +37,7 @@
  *
  * @subsection pigeonpulse_guide_buildsystem_page_submodule Git Submodule
  * @code{.sh}
- * git submodule add https://github.com/tl044cn/PidgeonPulse.git vendor/PigeonPulse
+ * git submodule add https://github.com/tl044cn/PigeonPulse.git vendor/PigeonPulse
  * @endcode
  *
  * @include quickstart/CMakeLists.txt
