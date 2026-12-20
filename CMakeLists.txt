@@ -8,6 +8,7 @@ project(PigeonPulse
     LANGUAGES CXX
 )
 
+option(PIGEON_PULSE_INSTALL "Add the install rules of PigeonPulse" ${PROJECT_IS_TOP_LEVEL})
 option(PIGEON_PULSE_BUILD_TESTS "Build the tests of PigeonPulse itself" ${PROJECT_IS_TOP_LEVEL})
 option(PIGEON_PULSE_BUILD_DOCS "Add the 'docs' target of PigeonPulse" ${PROJECT_IS_TOP_LEVEL})
 option(BUILD_DOCS_ONLY "Configure only the documentation target" OFF)
@@ -45,9 +46,15 @@ add_library(PigeonPulse
 )
 add_library(PigeonPulse::PigeonPulse ALIAS PigeonPulse)
 target_compile_features(PigeonPulse PUBLIC cxx_std_20)
-target_include_directories(PigeonPulse PUBLIC include)
+target_include_directories(PigeonPulse PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+# The ABI can change with each minor version, so the soname holds MAJOR.MINOR
+set_target_properties(PigeonPulse PROPERTIES
+    VERSION ${PROJECT_VERSION}
+    SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
+    WINDOWS_EXPORT_ALL_SYMBOLS ON
+)
 
-# Optional main() that runs all registered tests
+# Optional main() that runs all registered tests. Always static, a program has to contain its own main().
 add_library(PigeonPulseMain STATIC source/PigeonPulse.cpp)
 add_library(PigeonPulse::Main ALIAS PigeonPulseMain)
 target_link_libraries(PigeonPulseMain PUBLIC PigeonPulse)
@@ -55,6 +62,10 @@ target_link_libraries(PigeonPulseMain PUBLIC PigeonPulse)
 if(PROJECT_IS_TOP_LEVEL AND NOT MSVC)
     target_compile_options(PigeonPulse PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(PigeonPulseMain PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+if(PIGEON_PULSE_INSTALL)
+    include(cmake/install.cmake)
 endif()
 
 if(PIGEON_PULSE_BUILD_TESTS)

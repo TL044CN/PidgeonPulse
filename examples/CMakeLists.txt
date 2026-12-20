@@ -30,3 +30,14 @@ add_test(NAME example_quickstart
                             "-DCMAKE_CXX_FLAGS=${CMAKE_CXX_FLAGS}" "-DCMAKE_EXE_LINKER_FLAGS=${CMAKE_EXE_LINKER_FLAGS}"
             --test-command ${CMAKE_CTEST_COMMAND} --output-on-failure
 )
+
+# Install as a static and as a shared library, and use the installed package
+foreach(kind IN ITEMS static shared)
+    string(COMPARE EQUAL ${kind} shared is_shared)
+    add_test(NAME install_${kind}
+        COMMAND ${CMAKE_COMMAND} -DSOURCE_DIR=${PROJECT_SOURCE_DIR} -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/install_${kind}
+                -DSHARED=${is_shared} -DVERSION=${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
+                -DGENERATOR=${CMAKE_GENERATOR} -DCOMPILER=${CMAKE_CXX_COMPILER} "-DFLAGS=${CMAKE_CXX_FLAGS}"
+                "-DLINKER_FLAGS=${CMAKE_EXE_LINKER_FLAGS}" -P ${CMAKE_CURRENT_SOURCE_DIR}/check_install.cmake
+    )
+endforeach()

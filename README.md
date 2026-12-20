@@ -60,6 +60,17 @@ ctest --test-dir build --output-on-failure
 
 The guides in `docs/` describe fixtures, all assertions, the report and your own `main()`.
 
+# Install
+
+```sh
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DPIGEON_PULSE_BUILD_TESTS=OFF
+cmake --build build
+sudo cmake --install build
+```
+
+Then use `find_package(PigeonPulse CONFIG REQUIRED)` and link `PigeonPulse::Main`.
+The build system guide describes the installed files and several versions.
+
 # Documentation
 
 ```sh

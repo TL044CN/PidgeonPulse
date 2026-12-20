@@ -15,9 +15,59 @@
  *
  * See [Getting Started](@ref pigeonpulse_guide_getting_started_page) for a complete project.
  *
+ * @section pigeonpulse_guide_buildsystem_page_install Install on the System
+ * Build and install a shared library:
+ *
+ * @code{.sh}
+ * cmake -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DPIGEON_PULSE_BUILD_TESTS=OFF
+ * cmake --build build
+ * sudo cmake --install build
+ * @endcode
+ *
+ * - Without `BUILD_SHARED_LIBS`, the library is static.
+ * - The default prefix is `/usr/local`. To use a different one, add `--prefix <directory>` to the
+ *   install command. You do not need `sudo` for a directory that you own.
+ * - `PigeonPulse::Main` is always a static library.
+ *
+ * For version 4.1.7, these files are installed below the prefix. The name of the library directory
+ * depends on the system, for example `lib` or `lib64`.
+ *
+ * | Path | Contents |
+ * |---|---|
+ * | `include/PigeonPulse-4.1/` | The headers. |
+ * | `lib/libPigeonPulse.so.4.1.7` | The shared library. |
+ * | `lib/libPigeonPulse.so.4.1` | Link that programs load. |
+ * | `lib/libPigeonPulse.so` | Link to the version that was installed last. |
+ * | `lib/PigeonPulse-4.1/` | The static libraries. |
+ * | `lib/cmake/PigeonPulse-4.1/` | The files for `find_package()`. |
+ *
+ * @section pigeonpulse_guide_buildsystem_page_find Use the Installed Library
+ * @include installed/CMakeLists.txt
+ *
+ * The source file is the same as in [Getting Started](@ref pigeonpulse_guide_getting_started_page).
+ *
+ * - If you installed into your own prefix, configure with `-DCMAKE_PREFIX_PATH=<directory>`.
+ * - `find_package(PigeonPulse 4.1 CONFIG REQUIRED)` accepts only versions 4.1.x.
+ * - If the system cannot load the shared library after an install, run `sudo ldconfig`.
+ *   Some systems do not search `/usr/local/lib`. Add it to the loader configuration.
+ *
+ * @section pigeonpulse_guide_buildsystem_page_versions Several Versions
+ * Versions with a different MAJOR.MINOR number can be installed at the same time. Ask for the
+ * version that you need in `find_package()`. A new PATCH version replaces the headers and the
+ * CMake files of the same MAJOR.MINOR version.
+ *
+ * @section pigeonpulse_guide_buildsystem_page_uninstall Uninstall
+ * CMake writes each installed file to `build/install_manifest.txt`. Delete these files:
+ *
+ * @code{.sh}
+ * sudo xargs -d '\n' rm -- < build/install_manifest.txt
+ * @endcode
+ *
  * @section pigeonpulse_guide_buildsystem_page_options Options
  * | Option | Default | Effect |
  * |---|---|---|
+ * | `BUILD_SHARED_LIBS` | Off | Build a shared library. |
+ * | `PIGEON_PULSE_INSTALL` | On at top level | Add the install rules. |
  * | `PIGEON_PULSE_BUILD_TESTS` | On at top level | Build the tests and examples of PigeonPulse. |
  * | `PIGEON_PULSE_BUILD_DOCS` | On at top level | Add the `docs` target. |
  * | `PIGEON_PULSE_COVERAGE` | Off | Add the `coverage` target. Needs the tests. |
