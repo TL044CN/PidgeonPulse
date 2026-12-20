@@ -17,7 +17,7 @@ include(FetchContent)
 FetchContent_Declare(
     PigeonPulse
     GIT_REPOSITORY https://github.com/tl044cn/PigeonPulse.git
-    GIT_TAG 4.3
+    GIT_TAG v4.3
     # search the system for an installed version 4.3 first, and only download if there is none
     FIND_PACKAGE_ARGS 4.3 CONFIG
 )
@@ -70,7 +70,7 @@ ctest --test-dir build --output-on-failure
 ./my_tests --list                        # print the test names
 ./my_tests --verbose                     # also list passed tests and times
 ./my_tests --progress                    # status line at the bottom of the terminal
-./my_tests --simple                      # plain text for pipes and logs
+./my_tests --simple                      # plain text for pipes and logs, report at the end
 ./my_tests --color=never                 # no colors (auto, always, never)
 ./my_tests --filter 'Flock.*'            # run some tests
 ./my_tests --junit reports/tests.xml     # also write a JUnit XML report

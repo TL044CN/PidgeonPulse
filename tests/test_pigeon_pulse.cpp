@@ -608,3 +608,52 @@ TEST_CASE("simple output has no escape sequences", "[runner]") {
     CHECK(out.str().find('\033') == std::string::npos);
     TestController::setFilter({});
 }
+
+TEST_CASE("the report is written while the tests run", "[runner]") {
+    static std::ostringstream* seen = nullptr;
+    static std::string beforeSecond;
+    static Probe first("one");
+    static Probe second("two");
+    second.onRun = [](Probe&) { beforeSecond = seen->str(); };
+    auto& collection = TestController::addTestCollection("live");
+    if (collection.selectedTests().empty()) {
+        collection.addTest(&first);
+        collection.addTest(&second);
+    }
+
+    std::ostringstream out;
+    std::ostringstream err;
+    seen = &out;
+    const auto run = [&](std::vector<const char*> arguments) {
+        arguments.insert(arguments.begin(), {"tests", "--filter", "live.*", "-v"});
+        out.str("");
+        beforeSecond.clear();
+        return PigeonPulse::runMain(static_cast<int>(arguments.size()), arguments.data(), out, err);
+    };
+
+    CHECK(run({}) == 0);
+    CHECK(beforeSecond.find("Test Collection: live") != std::string::npos);
+    CHECK(beforeSecond.find("Test passed: one (") != std::string::npos);
+    CHECK(beforeSecond.find("Test passed: two") == std::string::npos);
+    const std::string live = out.str();
+
+    // a test has a result after the first run, so the second run has to give the same text at once
+    CHECK(run({"--simple"}) == 0);
+    CHECK(beforeSecond.empty());
+    CHECK(out.str().find("Test passed: two (") != std::string::npos);
+    CHECK(out.str().substr(0, 20) == live.substr(0, 20));
+    TestController::setFilter({});
+}
+
+TEST_CASE("the report which runs live is the report which generateReport makes", "[report]") {
+    Probe good("good");
+    Probe bad("bad");
+    bad.onRun = [](Probe& p) { p.assertEq(1, 2); };
+    TestCollection live("same");
+    live.addTest(&good);
+    live.addTest(&bad);
+    std::ostringstream streamed;
+    live.runAndReport(streamed, {.verbose = true});
+
+    CHECK(live.generateReport({.verbose = true}) == streamed.str());
+}

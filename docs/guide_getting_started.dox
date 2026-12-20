@@ -22,11 +22,11 @@ my_project/
  *
  * `FetchContent_MakeAvailable()` does these steps:
  * -# It calls `find_package(PigeonPulse 4.3 CONFIG)`. It uses an installed version 4.3 if it finds one.
- * -# If it finds none, it downloads the tag `4.3` from GitHub and builds it with your project.
+ * -# If it finds none, it downloads the tag `v4.3` from GitHub and builds it with your project.
  *
  * Both ways give you the same targets, so the rest of the file does not change.
  *
- * - Keep the two version numbers equal: `GIT_TAG 4.3` and `FIND_PACKAGE_ARGS 4.3`.
+ * - Keep the two version numbers equal: `GIT_TAG v4.3` and `FIND_PACKAGE_ARGS 4.3`. The tag has a `v`, the version does not.
  * - `FIND_PACKAGE_ARGS` must be the last argument of `FetchContent_Declare()`.
  * - A downloaded PigeonPulse does not build its tests or documentation, and it installs nothing.
  *

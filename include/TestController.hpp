@@ -14,6 +14,7 @@
 
 #include <cstddef>
 #include <memory>
+#include <ostream>
 #include <string>
 #include <vector>
 
@@ -55,6 +56,18 @@ public:
      * @return std::string the report
      */
     static std::string generateReport(const ReportOptions& options = {});
+
+    /**
+     * @brief Run the selected tests and write the report to the stream while they run
+     *
+     * The text is the same as generateReport() makes. Each test is written, and the stream is flushed,
+     * when the test is done.
+     *
+     * @param out where the report goes
+     * @param options how the report looks
+     * @param listener called before and after each test that runs, can be empty
+     */
+    static void runAndReport(std::ostream& out, const ReportOptions& options = {}, const TestListener& listener = {});
 
     /**
      * @brief Make a JUnit XML report of the selected tests, running pending tests first

@@ -8,6 +8,7 @@
 #   PROJECT_GIT_HASH     the short hash of HEAD, or "unknown"
 #
 # Rules:
+#   - A tag can be "v1.2" or "1.2". The nearest one is used.
 #   - Make annotated tags (git tag -a 1.2 -m "..."). If two tags are on one commit, git prefers the newer
 #     annotated tag. A lightweight tag has no date, so git can pick the older one.
 #   - Use the first-parent line, so a merged feature branch does not change the PATCH number of main.
@@ -39,19 +40,14 @@ if(Git_FOUND)
 endif()
 
 if(_git_is_own_repository)
-    set(_git_describe "")
-    foreach(_tag_pattern "v[0-9]*.[0-9]*" "[0-9]*.[0-9]*")
-        execute_process(
-            COMMAND ${GIT_EXECUTABLE} describe --first-parent --tags --long --match "${_tag_pattern}" HEAD
-            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-            OUTPUT_VARIABLE _git_describe
-            ERROR_QUIET
-            OUTPUT_STRIP_TRAILING_WHITESPACE
-        )
-        if(_git_describe)
-            break()
-        endif()
-    endforeach()
+    # One call with both spellings, so that the nearest tag wins and not the first spelling which has a tag
+    execute_process(
+        COMMAND ${GIT_EXECUTABLE} describe --first-parent --tags --long --match "v[0-9]*.[0-9]*" --match "[0-9]*.[0-9]*" HEAD
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        OUTPUT_VARIABLE _git_describe
+        ERROR_QUIET
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
 
     execute_process(
         COMMAND ${GIT_EXECUTABLE} rev-parse --short HEAD
