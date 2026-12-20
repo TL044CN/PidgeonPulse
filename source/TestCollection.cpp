@@ -3,6 +3,7 @@
 #include "Report.hpp"
 
 #include <algorithm>
+#include <sstream>
 #include <stdexcept>
 #include <utility>
 
@@ -83,15 +84,43 @@ std::vector<const Testable*> TestCollection::selectedTests() const {
     return selected;
 }
 
+void TestCollection::runTest(Testable& test, const std::string& collection, const TestListener& listener) {
+    const std::string name = listener ? collection + "." + test.getName() : std::string();
+    if (listener) listener(name, test, false);
+    test();
+    if (listener) listener(name, test, true);
+}
+
 void TestCollection::runTests(const TestListener& listener) {
     for (auto* test : mTests) {
-        if (isSelected(*test) && !test->resultReady()) {
-            const std::string name = listener ? mTestCollectionName + "." + test->getName() : std::string();
-            if (listener) listener(name, *test, false);
-            (*test)();
-            if (listener) listener(name, *test, true);
-        }
+        if (isSelected(*test) && !test->resultReady()) runTest(*test, mTestCollectionName, listener);
     }
+}
+
+void TestCollection::runAndReport(std::ostream& out, const ReportOptions& options, const TestListener& listener) {
+    out << detail::paint("Test Collection: " + mTestCollectionName, detail::cBold, options.color) << "\n" << std::flush;
+
+    std::size_t count = 0;
+    double seconds = 0;
+    for (auto* test : mTests) {
+        if (!isSelected(*test)) continue;
+        if (!test->resultReady()) runTest(*test, mTestCollectionName, listener);
+        count++;
+        seconds += test->getDuration().count();
+        if (!test->getResult()) {
+            out << createFailReport(test, options);
+        } else if (options.verbose) {
+            out << "\t" << detail::paint("Test passed: " + test->getName(), detail::cGreen, options.color) << " ("
+                << detail::milliseconds(test->getDuration().count()) << ")\n";
+        }
+        out << std::flush;
+    }
+
+    const std::size_t failed = failedCount();
+    out << detail::paint("Stats: failed " + std::to_string(failed) + " of " + std::to_string(count) + " tests",
+                         failed == 0 ? detail::cGreen : detail::cRed, options.color);
+    if (options.verbose) out << " (" << detail::milliseconds(seconds) << ")";
+    out << "\n" << std::flush;
 }
 
 std::size_t TestCollection::failedCount() const {
@@ -100,31 +129,9 @@ std::size_t TestCollection::failedCount() const {
 }
 
 std::string TestCollection::generateReport(const ReportOptions& options) {
-    runTests();
-
-    std::string report = detail::paint("Test Collection: " + mTestCollectionName, detail::cBold, options.color) + "\n";
-
-    std::size_t count = 0;
-    double seconds = 0;
-    for (auto* test : mTests) {
-        if (!isSelected(*test)) continue;
-        count++;
-        seconds += test->getDuration().count();
-        if (!test->getResult()) {
-            report += createFailReport(test, options);
-        } else if (options.verbose) {
-            report += "\t" + detail::paint("Test passed: " + test->getName(), detail::cGreen, options.color) + " ("
-                      + detail::milliseconds(test->getDuration().count()) + ")\n";
-        }
-    }
-
-    const std::size_t failed = failedCount();
-    report += detail::paint("Stats: failed " + std::to_string(failed) + " of " + std::to_string(count) + " tests",
-                            failed == 0 ? detail::cGreen : detail::cRed, options.color);
-    if (options.verbose) report += " (" + detail::milliseconds(seconds) + ")";
-    report += "\n";
-
-    return report;
+    std::ostringstream report;
+    runAndReport(report, options);
+    return report.str();
 }
 
 } // namespace PigeonPulse

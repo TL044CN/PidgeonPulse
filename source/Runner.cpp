@@ -40,7 +40,8 @@ constexpr std::string_view cUsage = R"(Options:
   --color <when>      Color the report: auto (default), always or never. auto colors only
                       in a terminal, and not if NO_COLOR is set or TERM is "dumb".
   --progress          Show the current test in the last row of the terminal.
-  --simple            Plain text for pipes and logs: no colors and no progress bar.
+  --simple            Plain text for pipes and logs: no colors, no progress bar, and the
+                      report only after all tests ran.
   --version           Print the version of PigeonPulse.
   --help              Print this text.
 )";
@@ -132,12 +133,12 @@ bool useColor(const Options& options, const std::ostream& out) {
     return (noColor == nullptr || *noColor == '\0') && isTerminal(out);
 }
 
-/** @brief Run the selected tests, and show a progress bar while they run */
-void runWithProgress(std::size_t total, std::ostream& out, bool color) {
-    detail::ProgressBar bar(out, color);
+/** @brief Run the selected tests and write the report while they run, with a progress bar in the last row */
+void runWithProgress(std::size_t total, std::ostream& out, const ReportOptions& report) {
+    detail::ProgressBar bar(out, report.color);
     std::size_t done = 0;
     std::size_t failed = 0;
-    TestController::runTests([&](const std::string& name, const Testable& test, bool finished) {
+    TestController::runAndReport(out, report, [&](const std::string& name, const Testable& test, bool finished) {
         if (finished) {
             done++;
             if (!test.getResult()) failed++;
@@ -193,13 +194,15 @@ int runMain(int argc, const char* const* argv, std::ostream& out, std::ostream& 
         return cPassed;
     }
 
-    const bool color = useColor(*options, out);
-    if (options->progress && !options->simple && isTerminal(out)) {
-        runWithProgress(names.size(), out, color);
+    const ReportOptions report{.verbose = options->verbose, .color = useColor(*options, out)};
+    if (options->simple) {
+        // plain text for pipes and logs: the whole report at the end
+        out << TestController::generateReport(report);
+    } else if (options->progress && isTerminal(out)) {
+        runWithProgress(names.size(), out, report);
     } else {
-        TestController::runTests();
+        TestController::runAndReport(out, report);
     }
-    out << TestController::generateReport({.verbose = options->verbose, .color = color});
 
     if (!options->junitFile.empty() && !writeFile(options->junitFile, TestController::generateJUnitReport())) {
         err << "Cannot write the JUnit report: " << options->junitFile << "\n";

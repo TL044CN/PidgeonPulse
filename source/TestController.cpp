@@ -3,6 +3,7 @@
 #include "Report.hpp"
 #include "Version.hpp"
 
+#include <sstream>
 #include <stdexcept>
 
 namespace PigeonPulse {
@@ -26,15 +27,15 @@ void TestController::runTests(const TestListener& listener) {
     }
 }
 
-std::string TestController::generateReport(const ReportOptions& options) {
+void TestController::runAndReport(std::ostream& out, const ReportOptions& options, const TestListener& listener) {
     auto& controller = TestController::getInstance();
-    std::string report = "PigeonPulse " + cProjectVersion.toString() + " Unit Test:\n";
+    out << "PigeonPulse " << cProjectVersion.toString() << " Unit Test:\n" << std::flush;
     std::size_t count = 0;
     double seconds = 0;
     for (auto& collection : controller.mTestCollections) {
         // with a filter, leave out the collections which it does not touch
         if (!controller.mFilter.empty() && collection->selectedTests().empty()) continue;
-        report += collection->generateReport(options);
+        collection->runAndReport(out, options, listener);
         for (const auto* test : collection->selectedTests()) {
             count++;
             seconds += test->getDuration().count();
@@ -42,11 +43,17 @@ std::string TestController::generateReport(const ReportOptions& options) {
     }
     if (options.verbose) {
         const std::size_t failed = failedCount();
-        report += detail::paint("Total: failed " + std::to_string(failed) + " of " + std::to_string(count) + " tests",
-                                failed == 0 ? detail::cGreen : detail::cRed, options.color)
-                  + " (" + detail::milliseconds(seconds) + ")\n";
+        out << detail::paint("Total: failed " + std::to_string(failed) + " of " + std::to_string(count) + " tests",
+                             failed == 0 ? detail::cGreen : detail::cRed, options.color)
+            << " (" << detail::milliseconds(seconds) << ")\n";
     }
-    return report;
+    out << std::flush;
+}
+
+std::string TestController::generateReport(const ReportOptions& options) {
+    std::ostringstream report;
+    runAndReport(report, options);
+    return report.str();
 }
 
 std::string TestController::generateJUnitReport() {

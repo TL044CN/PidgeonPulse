@@ -16,6 +16,7 @@
 
 #include <cstddef>
 #include <memory>
+#include <ostream>
 #include <string>
 #include <vector>
 
@@ -32,6 +33,7 @@ private:
     std::vector<std::string> mFilter;
 
     bool isSelected(const Testable& test) const;
+    static void runTest(Testable& test, const std::string& collection, const TestListener& listener);
 
 protected:
     /**
@@ -75,6 +77,18 @@ public:
      * @param listener called before and after each test, can be empty
      */
     void runTests(const TestListener& listener = {});
+
+    /**
+     * @brief Run the selected tests and write the report to the stream while they run
+     *
+     * The text is the same as generateReport() makes. Each test is written, and the stream is flushed,
+     * when the test is done.
+     *
+     * @param out where the report goes
+     * @param options how the report looks
+     * @param listener called before and after each test that runs, can be empty
+     */
+    void runAndReport(std::ostream& out, const ReportOptions& options = {}, const TestListener& listener = {});
 
     /**
      * @brief Generate a report of the test results, running pending tests first

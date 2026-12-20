@@ -20,7 +20,7 @@
  * | `-v`, `--verbose` | Also list passed tests, and show how long the tests took. |
  * | `--color <when>` | Color the report: `auto`, `always` or `never`. The default is `auto`. |
  * | `--progress` | Show the current test in the last row of the terminal. |
- * | `--simple` | Plain text for pipes and logs: no colors and no progress bar. |
+ * | `--simple` | Plain text for pipes and logs: no colors, no progress bar, and the report only after all tests ran. |
  * | `--version` | Print the version of PigeonPulse. |
  * | `--help` | Print the options. |
  *
@@ -64,7 +64,8 @@
  * - Only failed tests are listed, without `--verbose`. Each collection ends with a count.
  * - `File:` shows the file and the line of the failure.
  * - An exception that leaves a test has no line. The report shows the step and the exception text.
- * - Your own output to `std::cout` comes before the report.
+ * - The report appears while the tests run. Each test shows when it is done, and the output of your
+ *   own tests comes in between. With `--simple`, the whole report comes after the last test.
  *
  * @section pigeonpulse_guide_running_page_verbose Verbose Report
  * With `--verbose`, the program above prints this report:
@@ -104,7 +105,8 @@
  *   After `kill -9`, run the command `reset`.
  *
  * @section pigeonpulse_guide_running_page_simple Simple Output
- * `--simple` gives plain text. It wins against `--color` and `--progress`, in any order.
+ * `--simple` gives plain text. It wins against `--color` and `--progress`, in any order. The report
+ * comes after the last test, so that it is not mixed with your own output.
  *
  * @code{.sh}
  * ./my_tests --simple --verbose | grep "Test failed"
@@ -148,6 +150,7 @@
  * | Function | Effect |
  * |---|---|
  * | PigeonPulse::TestController::runTests() | Run all selected tests that have no result. It takes a PigeonPulse::TestListener, which is called before and after each test. |
+ * | PigeonPulse::TestController::runAndReport() | Run the pending tests and write the report to a stream while they run. |
  * | PigeonPulse::TestController::generateReport() | Run the pending tests and make the report of all collections. It takes PigeonPulse::ReportOptions. |
  * | PigeonPulse::TestController::failedCount() | Count the failed tests. Call it after the tests ran. |
  * | PigeonPulse::TestController::setFilter() | Select tests, like `--filter`. |
