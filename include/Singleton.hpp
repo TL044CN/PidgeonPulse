@@ -18,8 +18,6 @@
  */
 template<typename T>
 class Singleton {
-private:
-    static bool mInitialized;
 public:
     /**
      * @brief Get the Instance of the Singleton Object
@@ -31,24 +29,8 @@ public:
         return instance;
     }
 
-    /**
-     * @brief Destroys a Singleton object
-     */
-    static void destroy() {
-        delete& getInstance();
-    }
-
-    /**
-     * @brief Resets the Singleton by destroying it and reinitializing it
-     *
-     */
-    static void reset() {
-        destroy();
-        getInstance();
-    }
-
 protected:
-    Singleton() {};
+    Singleton() = default;
 
     Singleton(const Singleton&) = delete;
     Singleton& operator=(const Singleton&) = delete;

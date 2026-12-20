@@ -2,8 +2,8 @@ cmake_minimum_required(VERSION 3.16)
 set(CMAKE_CXX_STANDARD 20)
 set(CXX_STANDARD_REQUIRED ON)
 
-project(PidgeonPulse
-    VERSION 4.0.0
+project(PigeonPulse
+    VERSION 4.1.0
     DESCRIPTION "Unit Test Library"
     LANGUAGES CXX
 )
@@ -27,25 +27,13 @@ endif()
 #    message("sccache not found. No caching.")
 #endif()
 
-find_package(Doxygen)
-if(DOXYGEN_FOUND)
-    add_custom_target(documentation
-        COMMAND "doxygen"
-        WORKING_DIRECTORY "${CMAKE_CURRENT_LIST_DIR}"
-        COMMENT "Generating Doxygen Documentation"
-        VERBARIM
-    )
-else()
-    message("Doxygen required to build Doxygen Documentation")
-endif()
-
 add_subdirectory(vendor/FlockFlow)
 
 add_library(${PROJECT_NAME}
     source/Testable.cpp
     source/TestCollection.cpp
     source/TestController.cpp
-    source/PidgeonPulse.cpp
+    source/PigeonPulse.cpp
 )
 target_include_directories(${PROJECT_NAME}
     PUBLIC

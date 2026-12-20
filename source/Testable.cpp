@@ -1,6 +1,6 @@
 #include "Testable.hpp"
 
-namespace PidgeonPulse {
+namespace PigeonPulse {
 
 Testable::Testable(std::string name)
 : mTestName(name), mState(STATE::NOT_RUN) {}

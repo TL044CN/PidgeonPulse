@@ -2,7 +2,7 @@
  * @file TestCollection.hpp
  * @author TL044CN
  * @brief
- * @version 0.1
+ * @version 0.2
  * @date 2024-04-18
  *
  * @copyright Copyright (c) 2024
@@ -17,7 +17,7 @@
 
 using FlockFlow::ThreadPool;
 
-namespace PidgeonPulse {
+namespace PigeonPulse {
 
 /**
  * @brief A collection of tests
@@ -81,4 +81,4 @@ public:
 
 };
 
-} // namespace PidgeonPulse
+} // namespace PigeonPulse

@@ -1,8 +1,8 @@
 /**
- * @file PidgeonPulse.hpp
+ * @file PigeonPulse.hpp
  * @author TL044CN
  * @brief
- * @version 0.1
+ * @version 0.2
  * @date 2024-04-18
  *
  * @copyright Copyright (c) 2024
@@ -12,7 +12,7 @@
 #include "Testable.hpp"
 
 /**
- * @brief Main Namespace for the PidgeonPulse Library
+ * @brief Main Namespace for the PigeonPulse Library
  */
-namespace PidgeonPulse {}
+namespace PigeonPulse {}
 

@@ -17,7 +17,7 @@ endif()
 # Add your tests
 add_executable(${PROJECT_NAME}_tests
   test_main.cpp
-  test_pidgeon_pulse.cpp
+  test_pigeon_pulse.cpp
 )
 
 add_dependencies(${PROJECT_NAME}_tests ${PROJECT_NAME} Catch2::Catch2)

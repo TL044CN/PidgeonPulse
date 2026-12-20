@@ -1,11 +1,10 @@
-#include "PidgeonPulse.hpp"
+#include "PigeonPulse.hpp"
 #include "TestController.hpp"
 
+#ifdef PIGEON_PULSE_CONFIG_MAIN
 #include <fstream>
 
-#ifdef PIDGEON_PULSE_CONFIG_MAIN
-
-using namespace PidgeonPulse;
+using namespace PigeonPulse;
 
 int main(int argc, char** argv) {
 

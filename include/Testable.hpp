@@ -2,7 +2,7 @@
  * @file Test.hpp
  * @author TL044CN
  * @brief
- * @version 0.1
+ * @version 0.2
  * @date 2024-04-17
  *
  * @copyright Copyright (c) 2024
@@ -20,7 +20,7 @@
 #include <cstring>
 #define __FILENAME__ (strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 : __FILE__)
 
-namespace PidgeonPulse {
+namespace PigeonPulse {
 
 /**
  * Unit Test base class
@@ -233,16 +233,15 @@ protected:
      * @tparam Func the type of the function to call.
      * @tparam Ex the type of the exception to expect.
      * @param function the function to call.
-     * @param expected_exception the expected exception type.
      */
     template<typename Func, typename Ex>
-    void assert_throw(Func function, Ex expected_exception) {
+    void assert_throw(Func function) {
         try {
             function();
             fail(__FILENAME__, __LINE__, true);
-        } catch ( Ex& ) {
+        } catch (Ex&) {
 
-        } catch ( ... ) {
+        } catch (...) {
             fail_with_exception(__FILENAME__, __LINE__, std::current_exception(), true);
         }
     }
