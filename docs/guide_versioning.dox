@@ -12,7 +12,7 @@
  *
  * | Part | Source |
  * |---|---|
- * | MAJOR and MINOR | The newest tag on the first-parent line of the current commit, for example `4.2` or `v4.2`. |
+ * | MAJOR and MINOR | The newest tag on the first-parent line of the current commit, for example `v4.2` or `4.2`. |
  * | PATCH | The number of commits on the first-parent line since that tag. |
  *
  * If there is no tag, the version is `4.1.<number of commits>`.
@@ -22,10 +22,13 @@
  * Make an annotated tag on the main branch. Then configure the project again.
  *
  * @code{.sh}
- * git tag -a 4.2 -m "Release 4.2"
- * git push origin 4.2
+ * git tag -a 4.3 -m "Release 4.3"
+ * git push origin 4.3
  * cmake -B build
  * @endcode
+ *
+ * Make the tag on a commit of the main branch itself, for example on the merge commit. A tag on a
+ * branch that was merged is not on the first-parent line, and CMake does not use it.
  *
  * A new commit starts the configuration at the next build. A new tag does not.
  * A shallow clone has no tags.

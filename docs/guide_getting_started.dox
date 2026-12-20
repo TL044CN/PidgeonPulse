@@ -7,26 +7,30 @@
  * @page pigeonpulse_guide_getting_started_page Getting Started
  * @tableofcontents
  *
- * You need a C++20 compiler and CMake 3.21 or newer.
+ * You need a C++20 compiler, CMake 3.24 or newer and Git.
  *
- * @section pigeonpulse_guide_getting_started_page_add Add the Library
- * Put the repository into your project, for example as a Git submodule.
- *
- * @code{.sh}
- * git submodule add <repository-url> vendor/PigeonPulse
- * @endcode
- *
- * Your project then has these files:
+ * Your project has these two files:
  *
  * @verbatim
- * my_project/
- *     CMakeLists.txt
- *     tests.cpp
- *     vendor/PigeonPulse/
- * @endverbatim
+my_project/
+    CMakeLists.txt
+    tests.cpp
+@endverbatim
  *
  * @section pigeonpulse_guide_getting_started_page_cmake CMakeLists.txt
- * @include quickstart/CMakeLists.txt
+ * @include fetch/CMakeLists.txt
+ *
+ * `FetchContent_MakeAvailable()` does these steps:
+ * -# It calls `find_package(PigeonPulse 4.2 CONFIG)`. It uses an installed version 4.2 if it finds one.
+ * -# If it finds none, it downloads the tag `4.2` from GitHub and builds it with your project.
+ *
+ * Both ways give you the same targets, so the rest of the file does not change.
+ *
+ * - Keep the two version numbers equal: `GIT_TAG 4.2` and `FIND_PACKAGE_ARGS 4.2`.
+ * - `FIND_PACKAGE_ARGS` must be the last argument of `FetchContent_Declare()`.
+ * - A downloaded PigeonPulse does not build its tests or documentation, and it installs nothing.
+ *
+ * For other ways, see [Get the Package](@ref pigeonpulse_guide_buildsystem_page_get).
  *
  * @section pigeonpulse_guide_getting_started_page_tests tests.cpp
  * You do not write a `main()`. `PigeonPulse::Main` has one.

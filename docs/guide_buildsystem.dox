@@ -15,6 +15,36 @@
  *
  * See [Getting Started](@ref pigeonpulse_guide_getting_started_page) for a complete project.
  *
+ * @section pigeonpulse_guide_buildsystem_page_get Get the Package
+ * | Way | Use it if | CMake |
+ * |---|---|---|
+ * | `FetchContent` with `FIND_PACKAGE_ARGS` | You want the installed library, with a download as the fallback. | 3.24 |
+ * | `find_package()` only | The library must be installed, and nothing may be downloaded. | 3.21 |
+ * | Git submodule | You keep the sources in your project. | 3.21 |
+ *
+ * @subsection pigeonpulse_guide_buildsystem_page_fetch Installed First, Then GitHub
+ * @include fetch/CMakeLists.txt
+ *
+ * These options change the behavior at configure time:
+ *
+ * | Option | Effect |
+ * |---|---|
+ * | `-DFETCHCONTENT_TRY_FIND_PACKAGE_MODE=NEVER` | Ignore installed packages and download. This also applies to your other dependencies. |
+ * | `-DFETCHCONTENT_SOURCE_DIR_PIGEONPULSE=<directory>` | Use the sources in this directory. |
+ * | `-DCMAKE_PREFIX_PATH=<directory>` | Also search this directory for an installed package. |
+ *
+ * CMake keeps the result. After you install or remove PigeonPulse, delete the build directory.
+ *
+ * @subsection pigeonpulse_guide_buildsystem_page_submodule Git Submodule
+ * @code{.sh}
+ * git submodule add https://github.com/tl044cn/PidgeonPulse.git vendor/PigeonPulse
+ * @endcode
+ *
+ * @include quickstart/CMakeLists.txt
+ *
+ * The subsection for `find_package()` only is
+ * [Use the Installed Library](@ref pigeonpulse_guide_buildsystem_page_find).
+ *
  * @section pigeonpulse_guide_buildsystem_page_install Install on the System
  * Build and install a shared library:
  *
@@ -44,7 +74,7 @@
  * @section pigeonpulse_guide_buildsystem_page_find Use the Installed Library
  * @include installed/CMakeLists.txt
  *
- * The source file is the same as in [Getting Started](@ref pigeonpulse_guide_getting_started_page).
+ * This needs an installed library. The source file is the same as in [Getting Started](@ref pigeonpulse_guide_getting_started_page).
  *
  * - If you installed into your own prefix, configure with `-DCMAKE_PREFIX_PATH=<directory>`.
  * - `find_package(PigeonPulse 4.1 CONFIG REQUIRED)` accepts only versions 4.1.x.

@@ -1,6 +1,6 @@
 file(READ "${SOURCE_DIR}/README.md" readme)
 string(REPLACE "\r" "" readme "${readme}")
-foreach(example IN ITEMS quickstart/CMakeLists.txt quickstart/tests.cpp)
+foreach(example IN ITEMS fetch/CMakeLists.txt quickstart/tests.cpp)
     file(READ "${SOURCE_DIR}/examples/${example}" content)
     string(REPLACE "\r" "" content "${content}")
     string(FIND "${readme}" "${content}" position)

@@ -21,3 +21,28 @@ run(${CMAKE_COMMAND} -S ${WORK_DIR}/project -B ${WORK_DIR}/build ${toolchain}
     -DCMAKE_PREFIX_PATH=${WORK_DIR}/prefix -DPIGEON_PULSE_VERSION=${VERSION})
 run(${CMAKE_COMMAND} --build ${WORK_DIR}/build --config Release)
 run(${CMAKE_CTEST_COMMAND} --test-dir ${WORK_DIR}/build -C Release --output-on-failure)
+
+# The FetchContent example has to take the installed package. It asks for one certain version, so put in the
+# version which is being tested.
+file(READ ${SOURCE_DIR}/examples/fetch/CMakeLists.txt fetch_lists)
+string(REPLACE "FIND_PACKAGE_ARGS 4.2" "FIND_PACKAGE_ARGS ${VERSION}" fetch_lists "${fetch_lists}")
+file(WRITE ${WORK_DIR}/fetch/CMakeLists.txt "${fetch_lists}")
+file(COPY ${SOURCE_DIR}/examples/quickstart/tests.cpp DESTINATION ${WORK_DIR}/fetch)
+
+function(build_fetch_example name)
+    run(${CMAKE_COMMAND} -S ${WORK_DIR}/fetch -B ${WORK_DIR}/${name} ${toolchain} ${ARGN})
+    run(${CMAKE_COMMAND} --build ${WORK_DIR}/${name} --config Release)
+    run(${CMAKE_CTEST_COMMAND} --test-dir ${WORK_DIR}/${name} -C Release --output-on-failure)
+endfunction()
+
+# Downloads are switched off, so this only works with the installed package
+build_fetch_example(found -DCMAKE_PREFIX_PATH=${WORK_DIR}/prefix -DFETCHCONTENT_FULLY_DISCONNECTED=ON)
+file(STRINGS ${WORK_DIR}/found/CMakeCache.txt package_dir REGEX "^PigeonPulse_DIR:")
+string(FIND "${package_dir}" "${WORK_DIR}/prefix" position)
+if(position EQUAL -1)
+    message(FATAL_ERROR "The installed package was not used: ${package_dir}")
+endif()
+
+# Without an installed package the sources are used. The test takes this checkout in place of a download.
+build_fetch_example(fetched -DFETCHCONTENT_TRY_FIND_PACKAGE_MODE=NEVER
+                    -DFETCHCONTENT_SOURCE_DIR_PIGEONPULSE=${SOURCE_DIR})
