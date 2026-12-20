@@ -9,6 +9,7 @@
  *
  */
 #pragma once
+#include "Test.hpp"
 #include "TestCollection.hpp"
 #include "TestController.hpp"
 #include "Testable.hpp"

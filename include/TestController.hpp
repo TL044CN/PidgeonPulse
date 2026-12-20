@@ -33,9 +33,10 @@ private:
 
 public:
     /**
-     * @brief Add a TestCollection to the TestController
+     * @brief Get the TestCollection with this name, it is created if it does not exist
      *
      * @param name the name of the TestCollection
+     * @return TestCollection& the TestCollection
      */
     static TestCollection& addTestCollection(std::string name);
 

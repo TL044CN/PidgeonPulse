@@ -8,6 +8,11 @@ namespace PigeonPulse {
 
 TestCollection& TestController::addTestCollection(std::string name) {
     auto& controller = TestController::getInstance();
+    for (auto& collection : controller.mTestCollections) {
+        if (collection->getName() == name) {
+            return *collection;
+        }
+    }
     controller.mTestCollections.push_back(std::make_unique<TestCollection>(std::move(name)));
     return *controller.mTestCollections.back();
 }

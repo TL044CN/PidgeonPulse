@@ -22,6 +22,10 @@
 
 namespace PigeonPulse {
 
+namespace detail {
+struct TestRegistrar;
+}
+
 /**
  * Unit Test base class
  * @brief Unit Test base class
@@ -54,6 +58,8 @@ private:
      */
     struct AbortTest {};
 
+    friend struct detail::TestRegistrar;
+
     bool mResultReady = false;
     bool mFailed = false;
     bool mThrewException = false;
@@ -77,6 +83,11 @@ private:
     static std::string describe(std::string_view expression, const std::string& details);
 
 protected:
+    /**
+     * @brief Construct a test without a name, for fixtures. TEST_F sets the name.
+     */
+    Testable() = default;
+
     /**
      * @brief Mark the test as failed.
      *

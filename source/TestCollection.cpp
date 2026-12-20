@@ -40,6 +40,11 @@ void TestCollection::addTest(Testable* test) {
     mTests.push_back(test);
 }
 
+void TestCollection::addOwnedTest(std::unique_ptr<Testable> test) {
+    addTest(test.get());
+    mOwnedTests.push_back(std::move(test));
+}
+
 void TestCollection::runTests() {
     for (auto* test : mTests) {
         if (!test->resultReady()) {

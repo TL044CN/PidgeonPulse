@@ -13,6 +13,7 @@
 #include "Testable.hpp"
 
 #include <cstddef>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -24,6 +25,7 @@ namespace PigeonPulse {
 class TestCollection {
 private:
     std::vector<Testable*> mTests;
+    std::vector<std::unique_ptr<Testable>> mOwnedTests;
     std::string mTestCollectionName;
 
 protected:
@@ -52,6 +54,14 @@ public:
      * @param test the test to add
      */
     void addTest(Testable* test);
+
+    /**
+     * @brief Add a test to the collection, which the collection then owns
+     *
+     * @param test the test to add
+     * @throws std::invalid_argument if test is a null pointer
+     */
+    void addOwnedTest(std::unique_ptr<Testable> test);
 
     /**
      * @brief Run all tests in the collection that have no result yet, in the order they were added

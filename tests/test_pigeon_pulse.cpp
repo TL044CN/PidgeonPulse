@@ -1,6 +1,7 @@
 #include "PigeonPulse.hpp"
 
 #include <functional>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -309,4 +310,20 @@ TEST_CASE("the report shows the expression and both values", "[report]") {
     collection.addTest(&probe);
     const auto report = collection.generateReport();
     CHECK(report.find("\t ASSERT_EQ(values.size(), 3)\n\t left: 2\n\t right: 3\n") != std::string::npos);
+}
+
+TEST_CASE("a collection name stands for one collection", "[controller]") {
+    auto& first = TestController::addTestCollection("same");
+    CHECK(&TestController::addTestCollection("same") == &first);
+}
+
+TEST_CASE("collections run the tests they own", "[collection]") {
+    bool ran = false;
+    auto probe = std::make_unique<Probe>();
+    probe->onRun = [&](Probe&) { ran = true; };
+    TestCollection collection("owner");
+    collection.addOwnedTest(std::move(probe));
+    collection.runTests();
+    CHECK(ran);
+    CHECK_THROWS_AS(collection.addOwnedTest(nullptr), std::invalid_argument);
 }

@@ -7,6 +7,10 @@
  * @page pigeonpulse_guide_writing_tests_page Writing Tests
  * @tableofcontents
  *
+ * @section pigeonpulse_guide_writing_tests_page_macro Short Form
+ * `TEST(collection, name)` makes a test and registers it. `TEST_F(fixture, name)` does the same
+ * with a fixture, which is a class that derives from PigeonPulse::Testable.
+ *
  * @section pigeonpulse_guide_writing_tests_page_class Make a Test
  * Derive a class from PigeonPulse::Testable. Put the test in `run()`.
  * Override `setup()` and `teardown()` if the test needs them.
