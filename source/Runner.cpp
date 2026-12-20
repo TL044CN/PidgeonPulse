@@ -1,5 +1,6 @@
 #include "Runner.hpp"
 
+#include "ProgressBar.hpp"
 #include "TestController.hpp"
 #include "Version.hpp"
 
@@ -38,6 +39,8 @@ constexpr std::string_view cUsage = R"(Options:
   -v, --verbose       Also list passed tests, and show how long the tests took.
   --color <when>      Color the report: auto (default), always or never. auto colors only
                       in a terminal, and not if NO_COLOR is set or TERM is "dumb".
+  --progress          Show the current test in the last row of the terminal.
+  --simple            Plain text for pipes and logs: no colors and no progress bar.
   --version           Print the version of PigeonPulse.
   --help              Print this text.
 )";
@@ -47,6 +50,8 @@ struct Options {
     std::string junitFile;
     Color color = Color::automatic;
     bool verbose = false;
+    bool progress = false;
+    bool simple = false;
     bool list = false;
     bool help = false;
     bool version = false;
@@ -89,6 +94,10 @@ std::optional<Options> parse(int argc, const char* const* argv, std::ostream& er
             }
         } else if (argument == "-v" || argument == "--verbose") {
             options.verbose = true;
+        } else if (argument == "--progress") {
+            options.progress = true;
+        } else if (argument == "--simple") {
+            options.simple = true;
         } else if (argument == "--list") {
             options.list = true;
         } else if (argument == "--help") {
@@ -103,19 +112,38 @@ std::optional<Options> parse(int argc, const char* const* argv, std::ostream& er
     return options;
 }
 
-/** @brief Decide whether the report gets colors. Automatic colors need a terminal behind std::cout. */
-bool useColor(Color color, const std::ostream& out) {
-    if (color != Color::automatic) return color == Color::always;
+/** @brief Whether the stream is std::cout and a terminal which understands escape sequences is behind it */
+bool isTerminal(const std::ostream& out) {
 #if __has_include(<unistd.h>)
-    const char* noColor = std::getenv("NO_COLOR");
     const char* terminal = std::getenv("TERM");
-    if (noColor != nullptr && *noColor != '\0') return false;
     if (terminal != nullptr && std::string_view(terminal) == "dumb") return false;
     return &out == &std::cout && isatty(STDOUT_FILENO) != 0;
 #else
     static_cast<void>(out);
     return false;
 #endif
+}
+
+/** @brief Decide whether the output gets colors */
+bool useColor(const Options& options, const std::ostream& out) {
+    if (options.simple) return false;
+    if (options.color != Color::automatic) return options.color == Color::always;
+    const char* noColor = std::getenv("NO_COLOR");
+    return (noColor == nullptr || *noColor == '\0') && isTerminal(out);
+}
+
+/** @brief Run the selected tests, and show a progress bar while they run */
+void runWithProgress(std::size_t total, std::ostream& out, bool color) {
+    detail::ProgressBar bar(out, color);
+    std::size_t done = 0;
+    std::size_t failed = 0;
+    TestController::runTests([&](const std::string& name, const Testable& test, bool finished) {
+        if (finished) {
+            done++;
+            if (!test.getResult()) failed++;
+        }
+        bar.show(done, total, failed, name);
+    });
 }
 
 /** @brief Delete the report of an earlier run, so that nobody takes it for the report of this run */
@@ -165,8 +193,13 @@ int runMain(int argc, const char* const* argv, std::ostream& out, std::ostream& 
         return cPassed;
     }
 
-    TestController::runTests();
-    out << TestController::generateReport({.verbose = options->verbose, .color = useColor(options->color, out)});
+    const bool color = useColor(*options, out);
+    if (options->progress && !options->simple && isTerminal(out)) {
+        runWithProgress(names.size(), out, color);
+    } else {
+        TestController::runTests();
+    }
+    out << TestController::generateReport({.verbose = options->verbose, .color = color});
 
     if (!options->junitFile.empty() && !writeFile(options->junitFile, TestController::generateJUnitReport())) {
         err << "Cannot write the JUnit report: " << options->junitFile << "\n";

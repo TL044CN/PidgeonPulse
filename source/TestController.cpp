@@ -19,10 +19,10 @@ TestCollection& TestController::addTestCollection(std::string name) {
     return *controller.mTestCollections.back();
 }
 
-void TestController::runTests() {
+void TestController::runTests(const TestListener& listener) {
     auto& controller = TestController::getInstance();
     for (auto& collection : controller.mTestCollections) {
-        collection->runTests();
+        collection->runTests(listener);
     }
 }
 

@@ -42,6 +42,7 @@ add_library(PigeonPulse
     source/Testable.cpp
     source/TestCollection.cpp
     source/TestController.cpp
+    source/ProgressBar.cpp
     source/Report.cpp
     source/Runner.cpp
     source/Xml.cpp

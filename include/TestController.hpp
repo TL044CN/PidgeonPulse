@@ -43,8 +43,10 @@ public:
 
     /**
      * @brief Runs the Tests
+     *
+     * @param listener called before and after each test, can be empty
      */
-    static void runTests();
+    static void runTests(const TestListener& listener = {});
 
     /**
      * @brief Generate a report of the tests

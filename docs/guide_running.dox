@@ -19,6 +19,8 @@
  * | `--junit <file>` | Also write a JUnit XML report to the file. |
  * | `-v`, `--verbose` | Also list passed tests, and show how long the tests took. |
  * | `--color <when>` | Color the report: `auto`, `always` or `never`. The default is `auto`. |
+ * | `--progress` | Show the current test in the last row of the terminal. |
+ * | `--simple` | Plain text for pipes and logs: no colors and no progress bar. |
  * | `--version` | Print the version of PigeonPulse. |
  * | `--help` | Print the options. |
  *
@@ -86,6 +88,28 @@
  * CTest reads the output through a pipe, so `auto` gives no colors there. On Windows, `auto` gives no
  * colors. The JUnit file never has colors.
  *
+ * @section pigeonpulse_guide_running_page_progress Progress Bar
+ * With `--progress`, the last row of the terminal shows the state while the tests run:
+ *
+ * @verbatim
+[##########----------] 2/4, 1 failed: report.severalFailures
+@endverbatim
+ *
+ * - The row shows the finished tests, all selected tests, the failed tests and the current test.
+ * - Output of your tests scrolls above the row. The row goes away before the report.
+ * - With colors, the row is green, and red after the first failure.
+ * - The option has an effect only if the output is a terminal. It has none in a pipe or a file,
+ *   with `TERM=dumb`, on Windows, or with `--simple`.
+ * - The program restores the terminal if a test ends the program or crashes it, and after `Ctrl+C`.
+ *   After `kill -9`, run the command `reset`.
+ *
+ * @section pigeonpulse_guide_running_page_simple Simple Output
+ * `--simple` gives plain text. It wins against `--color` and `--progress`, in any order.
+ *
+ * @code{.sh}
+ * ./my_tests --simple --verbose | grep "Test failed"
+ * @endcode
+ *
  * @section pigeonpulse_guide_running_page_junit JUnit XML Report
  * Many tools read the JUnit XML format. `--junit <file>` writes it. The missing directories of
  * the path are made. The text report still goes to the output.
@@ -123,7 +147,7 @@
  *
  * | Function | Effect |
  * |---|---|
- * | PigeonPulse::TestController::runTests() | Run all selected tests that have no result. |
+ * | PigeonPulse::TestController::runTests() | Run all selected tests that have no result. It takes a PigeonPulse::TestListener, which is called before and after each test. |
  * | PigeonPulse::TestController::generateReport() | Run the pending tests and make the report of all collections. It takes PigeonPulse::ReportOptions. |
  * | PigeonPulse::TestController::failedCount() | Count the failed tests. Call it after the tests ran. |
  * | PigeonPulse::TestController::setFilter() | Select tests, like `--filter`. |

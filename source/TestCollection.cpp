@@ -83,10 +83,13 @@ std::vector<const Testable*> TestCollection::selectedTests() const {
     return selected;
 }
 
-void TestCollection::runTests() {
+void TestCollection::runTests(const TestListener& listener) {
     for (auto* test : mTests) {
         if (isSelected(*test) && !test->resultReady()) {
+            const std::string name = listener ? mTestCollectionName + "." + test->getName() : std::string();
+            if (listener) listener(name, *test, false);
             (*test)();
+            if (listener) listener(name, *test, true);
         }
     }
 }

@@ -1,4 +1,5 @@
 #include "PigeonPulse.hpp"
+#include "ProgressBar.hpp"
 #include "Xml.hpp"
 
 #include <filesystem>
@@ -563,5 +564,47 @@ TEST_CASE("the command line controls detail and color", "[runner]") {
     CHECK_FALSE(contains("\033"));
     CHECK(run({"--color=sometimes"}) == 2);
     CHECK(run({"--color"}) == 2);
+    TestController::setFilter({});
+}
+
+TEST_CASE("the progress line shows the state and fits the terminal", "[progress]") {
+    using PigeonPulse::detail::progressLine;
+    CHECK(progressLine(0, 4, 0, "a.b", 80) == "[--------------------] 0/4, 0 failed: a.b");
+    CHECK(progressLine(2, 4, 1, "a.b", 80) == "[##########----------] 2/4, 1 failed: a.b");
+    CHECK(progressLine(4, 4, 0, "a.b", 80) == "[####################] 4/4, 0 failed: a.b");
+    CHECK(progressLine(0, 0, 0, "", 80).starts_with("[####################] 0/0"));
+    CHECK(progressLine(2, 4, 0, "a.b", 10) == "[#########");
+    CHECK(progressLine(0, 1, 0, "a\n\033b", 80).ends_with("a??b"));
+}
+
+TEST_CASE("a listener follows the tests", "[collection]") {
+    Probe good("good");
+    Probe bad("bad");
+    bad.onRun = [](Probe& p) { p.assertTrue(false); };
+    TestCollection collection("heard");
+    collection.addTest(&good);
+    collection.addTest(&bad);
+
+    std::vector<std::string> events;
+    collection.runTests([&](const std::string& name, const Testable& test, bool finished) {
+        events.push_back(name + (finished ? (test.getResult() ? " passed" : " failed") : " starts"));
+    });
+
+    CHECK(
+        events
+        == std::vector<std::string>{"heard.good starts", "heard.good passed", "heard.bad starts", "heard.bad failed"});
+}
+
+TEST_CASE("simple output has no escape sequences", "[runner]") {
+    static Probe probe("plain");
+    auto& collection = TestController::addTestCollection("simple");
+    if (collection.selectedTests().empty()) collection.addTest(&probe);
+    const char* arguments[] = {"tests", "--filter", "simple.*", "--color=always", "--progress", "--simple", "-v"};
+    std::ostringstream out;
+    std::ostringstream err;
+
+    CHECK(PigeonPulse::runMain(7, arguments, out, err) == 0);
+    CHECK(out.str().find("Test passed: plain") != std::string::npos);
+    CHECK(out.str().find('\033') == std::string::npos);
     TestController::setFilter({});
 }

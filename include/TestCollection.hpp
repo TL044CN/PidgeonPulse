@@ -11,6 +11,7 @@
 
 #pragma once
 #include "ReportOptions.hpp"
+#include "TestListener.hpp"
 #include "Testable.hpp"
 
 #include <cstddef>
@@ -70,8 +71,10 @@ public:
 
     /**
      * @brief Run all selected tests that have no result yet, in the order they were added
+     *
+     * @param listener called before and after each test, can be empty
      */
-    void runTests();
+    void runTests(const TestListener& listener = {});
 
     /**
      * @brief Generate a report of the test results, running pending tests first

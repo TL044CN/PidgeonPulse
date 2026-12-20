@@ -69,6 +69,8 @@ ctest --test-dir build --output-on-failure
 ```sh
 ./my_tests --list                        # print the test names
 ./my_tests --verbose                     # also list passed tests and times
+./my_tests --progress                    # status line at the bottom of the terminal
+./my_tests --simple                      # plain text for pipes and logs
 ./my_tests --color=never                 # no colors (auto, always, never)
 ./my_tests --filter 'Flock.*'            # run some tests
 ./my_tests --junit reports/tests.xml     # also write a JUnit XML report
