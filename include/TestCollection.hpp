@@ -11,11 +11,10 @@
 
 #pragma once
 #include "Testable.hpp"
-#include "FlockFlow.hpp"
 
-#include <memory>
-
-using FlockFlow::ThreadPool;
+#include <cstddef>
+#include <string>
+#include <vector>
 
 namespace PigeonPulse {
 
@@ -26,9 +25,6 @@ class TestCollection {
 private:
     std::vector<Testable*> mTests;
     std::string mTestCollectionName;
-
-    ThreadPool mThreadPool;
-    std::vector<std::future<void>> mTestFutures;
 
 protected:
     /**
@@ -46,31 +42,36 @@ public:
      * 
      * @param name the name of the collection
      */
-    TestCollection(std::string name);
+    explicit TestCollection(std::string name);
     
     /**
-     * @brief Destroy the Test Collection object
-     */
-    ~TestCollection();
-
-    /**
      * @brief Add a test to the collection
-     * 
+     *
+     * The collection does not own the test, it has to outlive the collection.
+     *
+     * @throws std::invalid_argument if test is a null pointer
      * @param test the test to add
      */
     void addTest(Testable* test);
 
     /**
-     * @brief Run all the tests in the collection
+     * @brief Run all tests in the collection that have no result yet, in the order they were added
      */
     void runTests();
 
     /**
-     * @brief Generate a report of the test results
+     * @brief Generate a report of the test results, running pending tests first
      * 
      * @return std::string the report
      */
     std::string generateReport();
+
+    /**
+     * @brief Get the number of tests that have run and failed
+     *
+     * @return std::size_t the number of failed tests
+     */
+    std::size_t failedCount() const;
 
     /**
      * @brief Get the name of the collection

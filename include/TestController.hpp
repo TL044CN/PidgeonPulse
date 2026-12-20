@@ -12,8 +12,10 @@
 #include "Singleton.hpp"
 #include "TestCollection.hpp"
 
+#include <cstddef>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace PigeonPulse {
 
@@ -26,12 +28,10 @@ class TestController : Singleton<TestController> {
 private:
     std::vector<std::unique_ptr<TestCollection>> mTestCollections;
 
-    friend TestCollection;
+    friend Singleton<TestController>;
+    TestController() = default;
 
 public:
-    TestController() = default;
-    ~TestController() = default;
-
     /**
      * @brief Add a TestCollection to the TestController
      *
@@ -50,6 +50,13 @@ public:
      * @return std::string the report
      */
     static std::string generateReport();
+
+    /**
+     * @brief Get the number of tests that have run and failed, over all collections
+     *
+     * @return std::size_t the number of failed tests
+     */
+    static std::size_t failedCount();
 
     /**
      * @brief Get a TestCollection by name

@@ -1,7 +1,7 @@
 /**
  * @file PigeonPulse.hpp
  * @author TL044CN
- * @brief
+ * @brief Umbrella header of the PigeonPulse Library
  * @version 0.2
  * @date 2024-04-18
  *
@@ -9,10 +9,11 @@
  *
  */
 #pragma once
+#include "TestCollection.hpp"
+#include "TestController.hpp"
 #include "Testable.hpp"
 
 /**
  * @brief Main Namespace for the PigeonPulse Library
  */
 namespace PigeonPulse {}
-

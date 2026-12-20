@@ -1,5 +1,7 @@
 #include "TestController.hpp"
 
+#include <stdexcept>
+
 namespace PigeonPulse {
 
 TestCollection& TestController::addTestCollection(std::string name) {
@@ -22,6 +24,15 @@ std::string TestController::generateReport() {
         report += collection->generateReport();
     }
     return report;
+}
+
+std::size_t TestController::failedCount() {
+    auto& controller = TestController::getInstance();
+    std::size_t failed = 0;
+    for (auto& collection : controller.mTestCollections) {
+        failed += collection->failedCount();
+    }
+    return failed;
 }
 
 TestCollection& TestController::getTestCollection(const std::string& name) {

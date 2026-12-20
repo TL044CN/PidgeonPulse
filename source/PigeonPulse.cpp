@@ -1,21 +1,13 @@
 #include "PigeonPulse.hpp"
-#include "TestController.hpp"
 
-#ifdef PIGEON_PULSE_CONFIG_MAIN
-#include <fstream>
+#include <cstdlib>
+#include <iostream>
 
-using namespace PigeonPulse;
-
-int main(int argc, char** argv) {
-
-    std::ofstream logFile("test.report");
+int main() {
+    using PigeonPulse::TestController;
 
     TestController::runTests();
-    logFile << TestController::generateReport();
+    std::cout << TestController::generateReport();
 
-    logFile.close();
-
-    return EXIT_SUCCESS;
+    return TestController::failedCount() == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
-
-#endif
