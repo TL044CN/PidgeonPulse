@@ -4,7 +4,7 @@ namespace {
 
 struct Sample : PigeonPulse::Testable {
     Sample() : Testable("sample") {}
-    void run() override { assert_true(false); }
+    void run() override { ASSERT_TRUE(false); }
 } sample;
 
 const bool registered = [] {

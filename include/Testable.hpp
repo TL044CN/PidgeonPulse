@@ -10,6 +10,8 @@
  */
 
 #pragma once
+#include "Assertions.hpp"
+
 #include <chrono>
 #include <exception>
 #include <source_location>
@@ -64,7 +66,7 @@ private:
      * @param location the location to report for an escaped exception
      * @return true the stage ran to its end
      */
-    bool run_stage(void (Testable::*stage)(), const std::source_location& location);
+    bool runStage(void (Testable::*stage)(), const std::source_location& location);
 
 protected:
     /**
@@ -82,7 +84,7 @@ protected:
      * @param fatal whether to leave the test immediately.
      * @param location where the failure occurred, defaults to the caller.
      */
-    void fail_with_exception(std::exception_ptr exception = std::current_exception(), bool fatal = true,
+    void failWithException(std::exception_ptr exception = std::current_exception(), bool fatal = true,
                              std::source_location location = std::source_location::current());
 
     /**
@@ -91,7 +93,7 @@ protected:
      * @param condition the condition to assert.
      * @param location where the assertion is, defaults to the caller.
      */
-    void assert_true(bool condition, std::source_location location = std::source_location::current());
+    void assertTrue(bool condition, std::source_location location = std::source_location::current());
 
     /**
      * @brief Assert that a condition is false.
@@ -99,7 +101,7 @@ protected:
      * @param condition the condition to assert.
      * @param location where the assertion is, defaults to the caller.
      */
-    void assert_false(bool condition, std::source_location location = std::source_location::current());
+    void assertFalse(bool condition, std::source_location location = std::source_location::current());
 
     /**
      * @brief Assert that two values are equal.
@@ -110,7 +112,7 @@ protected:
      * @param location where the assertion is, defaults to the caller.
      */
     template<typename T>
-    void assert_eq(const T& a, const T& b, std::source_location location = std::source_location::current()) {
+    void assertEq(const T& a, const T& b, std::source_location location = std::source_location::current()) {
         if (a != b) {
             fail(true, location);
         }
@@ -125,7 +127,7 @@ protected:
      * @param location where the assertion is, defaults to the caller.
      */
     template<typename T>
-    void assert_ne(const T& a, const T& b, std::source_location location = std::source_location::current()) {
+    void assertNe(const T& a, const T& b, std::source_location location = std::source_location::current()) {
         if (a == b) {
             fail(true, location);
         }
@@ -139,7 +141,7 @@ protected:
      * @param location where the assertion is, defaults to the caller.
      */
     template<typename Ex, typename Func>
-    void assert_throw(Func&& function, std::source_location location = std::source_location::current()) {
+    void assertThrow(Func&& function, std::source_location location = std::source_location::current()) {
         try {
             function();
         } catch (const AbortTest&) {
@@ -147,7 +149,7 @@ protected:
         } catch (const Ex&) {
             return;
         } catch (...) {
-            fail_with_exception(std::current_exception(), true, location);
+            failWithException(std::current_exception(), true, location);
         }
         fail(true, location);
     }
@@ -159,13 +161,13 @@ protected:
      * @param location where the assertion is, defaults to the caller.
      */
     template<typename Func>
-    void assert_no_throw(Func&& function, std::source_location location = std::source_location::current()) {
+    void assertNoThrow(Func&& function, std::source_location location = std::source_location::current()) {
         try {
             function();
         } catch (const AbortTest&) {
             throw;
         } catch (...) {
-            fail_with_exception(std::current_exception(), true, location);
+            failWithException(std::current_exception(), true, location);
         }
     }
 
@@ -176,7 +178,7 @@ protected:
      * @param location where the assertion is, defaults to the caller.
      */
     template<typename Func>
-    void assert_any_throw(Func&& function, std::source_location location = std::source_location::current()) {
+    void assertAnyThrow(Func&& function, std::source_location location = std::source_location::current()) {
         try {
             function();
         } catch (const AbortTest&) {
@@ -232,7 +234,7 @@ public:
      *
      * @return std::chrono::duration<double> the duration of the test.
      */
-    std::chrono::duration<double> get_duration() const;
+    std::chrono::duration<double> getDuration() const;
 
     /**
      * @brief Check if the test was run.
@@ -240,7 +242,7 @@ public:
      * @return true test was run.
      * @return false test was not run.
      */
-    bool result_ready() const;
+    bool resultReady() const;
 
     /**
      * @brief Get the result of the test.
@@ -248,7 +250,7 @@ public:
      * @return true the test passed.
      * @return false the test failed.
      */
-    bool get_result() const;
+    bool getResult() const;
 
     /**
      * @brief Check if the test threw an exception.
@@ -256,21 +258,21 @@ public:
      * @return true the test threw an exception.
      * @return false the test did not throw an exception.
      */
-    bool threw_exception() const;
+    bool threwException() const;
 
     /**
      * @brief Get all the fail infos.
      * 
      * @return std::vector<FailInfo> the fail infos.
      */
-    std::vector<FailInfo> get_fail_infos() const;
+    std::vector<FailInfo> getFailInfos() const;
 
     /**
      * @brief Get the name of the test.
      *
      * @return std::string the name of the test.
      */
-    std::string get_name() const;
+    std::string getName() const;
 
     /**
      * @brief Run the test.

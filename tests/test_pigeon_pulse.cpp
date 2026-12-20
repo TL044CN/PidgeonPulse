@@ -17,13 +17,13 @@ namespace {
 
 /** Testable whose stages are given by the test case, with the assertions made public */
 struct Probe : Testable {
-    using Testable::assert_any_throw;
-    using Testable::assert_eq;
-    using Testable::assert_false;
-    using Testable::assert_ne;
-    using Testable::assert_no_throw;
-    using Testable::assert_throw;
-    using Testable::assert_true;
+    using Testable::assertAnyThrow;
+    using Testable::assertEq;
+    using Testable::assertFalse;
+    using Testable::assertNe;
+    using Testable::assertNoThrow;
+    using Testable::assertThrow;
+    using Testable::assertTrue;
     using Testable::fail;
 
     std::function<void(Probe&)> onSetup = [](Probe&) {};
@@ -40,58 +40,100 @@ bool passes(std::function<void(Probe&)> body) {
     Probe probe;
     probe.onRun = std::move(body);
     probe();
-    return probe.get_result();
+    return probe.getResult();
 }
 
 void throwError() { throw std::runtime_error("boom"); }
 void doNothing() {}
 
+/** Test which uses the macros the way a user does */
+struct MacroUser : Testable {
+    std::function<void(MacroUser&)> body;
+    explicit MacroUser(std::function<void(MacroUser&)> run): Testable("macros"), body(std::move(run)) {}
+    void run() override { body(*this); }
+
+    void allPass() {
+        const int value = 1;
+        ASSERT_TRUE(value == 1);
+        ASSERT_FALSE(value == 2);
+        ASSERT_EQ(value, 1);
+        ASSERT_NE(value, 2);
+        ASSERT_THROW(throwError(), std::runtime_error);
+        ASSERT_ANY_THROW(throwError());
+        ASSERT_NO_THROW(doNothing());
+    }
+    void conditionFails() { ASSERT_TRUE(false); }
+    void equalityFails() { ASSERT_EQ(1, 2); }
+    void throwFails() { ASSERT_THROW(doNothing(), std::runtime_error); }
+    void noThrowFails() { ASSERT_NO_THROW(throwError()); }
+};
+
+/** The macros have to work in a class template too */
+template<typename T>
+struct TemplateUser : Testable {
+    TemplateUser(): Testable("template") {}
+    void run() override { ASSERT_THROW(throw T{}, T); }
+};
+
 } // namespace
 
+TEST_CASE("assertion macros call the assertions of the test", "[assert]") {
+    for (auto [member, passes] : {std::pair{&MacroUser::allPass, true}, std::pair{&MacroUser::conditionFails, false},
+                                  std::pair{&MacroUser::equalityFails, false}, std::pair{&MacroUser::throwFails, false},
+                                  std::pair{&MacroUser::noThrowFails, false}}) {
+        MacroUser test([member](MacroUser& self) { (self.*member)(); });
+        test();
+        CHECK(test.getResult() == passes);
+    }
+    TemplateUser<int> templated;
+    templated();
+    CHECK(templated.getResult());
+}
+
 TEST_CASE("assertions decide the result", "[assert]") {
-    CHECK(passes([](Probe& p) { p.assert_true(true); }));
-    CHECK_FALSE(passes([](Probe& p) { p.assert_true(false); }));
-    CHECK(passes([](Probe& p) { p.assert_false(false); }));
-    CHECK_FALSE(passes([](Probe& p) { p.assert_false(true); }));
-    CHECK(passes([](Probe& p) { p.assert_eq(1, 1); }));
-    CHECK_FALSE(passes([](Probe& p) { p.assert_eq(1, 2); }));
-    CHECK(passes([](Probe& p) { p.assert_ne(1, 2); }));
-    CHECK_FALSE(passes([](Probe& p) { p.assert_ne(1, 1); }));
-    CHECK(passes([](Probe& p) { p.assert_throw<std::runtime_error>(throwError); }));
-    CHECK(passes([](Probe& p) { p.assert_throw<std::exception>(throwError); }));
-    CHECK_FALSE(passes([](Probe& p) { p.assert_throw<std::logic_error>(throwError); }));
-    CHECK(passes([](Probe& p) { p.assert_no_throw(doNothing); }));
-    CHECK_FALSE(passes([](Probe& p) { p.assert_no_throw(throwError); }));
-    CHECK(passes([](Probe& p) { p.assert_any_throw(throwError); }));
+    CHECK(passes([](Probe& p) { p.assertTrue(true); }));
+    CHECK_FALSE(passes([](Probe& p) { p.assertTrue(false); }));
+    CHECK(passes([](Probe& p) { p.assertFalse(false); }));
+    CHECK_FALSE(passes([](Probe& p) { p.assertFalse(true); }));
+    CHECK(passes([](Probe& p) { p.assertEq(1, 1); }));
+    CHECK_FALSE(passes([](Probe& p) { p.assertEq(1, 2); }));
+    CHECK(passes([](Probe& p) { p.assertNe(1, 2); }));
+    CHECK_FALSE(passes([](Probe& p) { p.assertNe(1, 1); }));
+    CHECK(passes([](Probe& p) { p.assertThrow<std::runtime_error>(throwError); }));
+    CHECK(passes([](Probe& p) { p.assertThrow<std::exception>(throwError); }));
+    CHECK_FALSE(passes([](Probe& p) { p.assertThrow<std::logic_error>(throwError); }));
+    CHECK(passes([](Probe& p) { p.assertNoThrow(doNothing); }));
+    CHECK_FALSE(passes([](Probe& p) { p.assertNoThrow(throwError); }));
+    CHECK(passes([](Probe& p) { p.assertAnyThrow(throwError); }));
 }
 
 TEST_CASE("a missing exception is one fatal failure", "[assert]") {
     bool continued = false;
     Probe probe;
-    SECTION("assert_throw") {
+    SECTION("assertThrow") {
         probe.onRun = [&](Probe& p) {
-            p.assert_throw<std::exception>(doNothing);
+            p.assertThrow<std::exception>(doNothing);
             continued = true;
         };
     }
-    SECTION("assert_any_throw") {
+    SECTION("assertAnyThrow") {
         probe.onRun = [&](Probe& p) {
-            p.assert_any_throw(doNothing);
+            p.assertAnyThrow(doNothing);
             continued = true;
         };
     }
     probe();
     CHECK_FALSE(continued);
-    CHECK_FALSE(probe.threw_exception());
-    CHECK(probe.get_fail_infos().size() == 1);
+    CHECK_FALSE(probe.threwException());
+    CHECK(probe.getFailInfos().size() == 1);
 }
 
 TEST_CASE("fatal failures pass through surrounding assertions", "[assert]") {
     Probe probe;
-    probe.onRun = [](Probe& p) { p.assert_no_throw([&] { p.assert_true(false); }); };
+    probe.onRun = [](Probe& p) { p.assertNoThrow([&] { p.assertTrue(false); }); };
     probe();
-    CHECK_FALSE(probe.threw_exception());
-    CHECK(probe.get_fail_infos().size() == 1);
+    CHECK_FALSE(probe.threwException());
+    CHECK(probe.getFailInfos().size() == 1);
 }
 
 TEST_CASE("failures point at the calling code", "[assert]") {
@@ -99,10 +141,10 @@ TEST_CASE("failures point at the calling code", "[assert]") {
     Probe probe;
     probe.onRun = [&](Probe& p) {
         line = __LINE__ + 1;
-        p.assert_eq(1, 2);
+        p.assertEq(1, 2);
     };
     probe();
-    const auto infos = probe.get_fail_infos();
+    const auto infos = probe.getFailInfos();
     REQUIRE(infos.size() == 1);
     CHECK(std::string_view(infos[0].location.file_name()) == __FILE__);
     CHECK(infos[0].location.line() == line);
@@ -115,8 +157,8 @@ TEST_CASE("a non fatal failure lets the test continue", "[assert]") {
         p.fail();
     };
     probe();
-    CHECK_FALSE(probe.get_result());
-    CHECK(probe.get_fail_infos().size() == 2);
+    CHECK_FALSE(probe.getResult());
+    CHECK(probe.getFailInfos().size() == 2);
 }
 
 TEST_CASE("exceptions from any stage are recorded", "[testable]") {
@@ -133,10 +175,10 @@ TEST_CASE("exceptions from any stage are recorded", "[testable]") {
         CHECK(tornDown);
     }
     SECTION("fatal assertion in setup") {
-        probe.onSetup = [](Probe& p) { p.assert_true(false); };
+        probe.onSetup = [](Probe& p) { p.assertTrue(false); };
         REQUIRE_NOTHROW(probe());
         CHECK_FALSE(ran);
-        CHECK_FALSE(probe.get_result());
+        CHECK_FALSE(probe.getResult());
         return;
     }
     SECTION("run") {
@@ -149,19 +191,19 @@ TEST_CASE("exceptions from any stage are recorded", "[testable]") {
         probe();
     }
 
-    CHECK_FALSE(probe.get_result());
-    CHECK(probe.threw_exception());
+    CHECK_FALSE(probe.getResult());
+    CHECK(probe.threwException());
 }
 
 TEST_CASE("running again discards the old result", "[testable]") {
     int runs = 0;
     Probe probe;
-    probe.onRun = [&](Probe& p) { p.assert_true(++runs > 1); };
+    probe.onRun = [&](Probe& p) { p.assertTrue(++runs > 1); };
     probe();
-    CHECK_FALSE(probe.get_result());
+    CHECK_FALSE(probe.getResult());
     probe();
-    CHECK(probe.get_result());
-    CHECK(probe.get_fail_infos().empty());
+    CHECK(probe.getResult());
+    CHECK(probe.getFailInfos().empty());
 }
 
 TEST_CASE("collections run each test once and in order", "[collection]") {
@@ -171,7 +213,7 @@ TEST_CASE("collections run each test once and in order", "[collection]") {
     first.onRun = [&](Probe&) { order.push_back(1); };
     second.onRun = [&](Probe& p) {
         order.push_back(2);
-        p.assert_true(false);
+        p.assertTrue(false);
     };
 
     TestCollection collection("ordered");
@@ -195,7 +237,7 @@ TEST_CASE("collections can be destroyed without running", "[collection]") {
         TestCollection unrun("unrun");
         unrun.addTest(&probe);
     }
-    CHECK_FALSE(probe.result_ready());
+    CHECK_FALSE(probe.resultReady());
 }
 
 TEST_CASE("null tests are rejected", "[collection]") {
@@ -205,7 +247,7 @@ TEST_CASE("null tests are rejected", "[collection]") {
 
 TEST_CASE("the controller counts failures of all collections", "[controller]") {
     static Probe failing("failing");
-    failing.onRun = [](Probe& p) { p.assert_true(false); };
+    failing.onRun = [](Probe& p) { p.assertTrue(false); };
     TestController::addTestCollection("a").addTest(&failing);
     TestController::addTestCollection("b");
 

@@ -36,8 +36,8 @@ struct Parsing : PigeonPulse::Testable {
     Parsing() : Testable("parsing numbers") {}
 
     void run() override {
-        assert_eq(std::stoi("42"), 42);
-        assert_throw<std::invalid_argument>([] { std::stoi("pigeon"); });
+        ASSERT_EQ(std::stoi("42"), 42);
+        ASSERT_THROW(std::stoi("pigeon"), std::invalid_argument);
     }
 } parsing;
 

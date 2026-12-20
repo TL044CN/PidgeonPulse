@@ -8,20 +8,23 @@
  * @tableofcontents
  *
  * @section pigeonpulse_guide_assertions_page_list List
- * Call these functions from a test.
+ * Use these macros in the member functions of a test.
  *
- * | Function | The test fails if |
+ * | Macro | The test fails if |
  * |---|---|
- * | `assert_true(condition)` | The condition is false. |
- * | `assert_false(condition)` | The condition is true. |
- * | `assert_eq(a, b)` | The values are not equal. |
- * | `assert_ne(a, b)` | The values are equal. |
- * | `assert_throw<Ex>(function)` | The function does not throw `Ex`. |
- * | `assert_any_throw(function)` | The function does not throw. |
- * | `assert_no_throw(function)` | The function throws. |
- * | `fail()` | Always. |
+ * | `ASSERT_TRUE(condition)` | The condition is false. |
+ * | `ASSERT_FALSE(condition)` | The condition is true. |
+ * | `ASSERT_EQ(a, b)` | The values are not equal. |
+ * | `ASSERT_NE(a, b)` | The values are equal. |
+ * | `ASSERT_THROW(statement, Exception)` | The statement does not throw `Exception`. |
+ * | `ASSERT_ANY_THROW(statement)` | The statement does not throw. |
+ * | `ASSERT_NO_THROW(statement)` | The statement throws. |
  *
- * The two values of `assert_eq` and `assert_ne` must have the same type.
+ * `fail()` always makes the test fail.
+ *
+ * The two values of `ASSERT_EQ` and `ASSERT_NE` must have the same type.
+ * Put parentheses around an argument of `ASSERT_EQ`, `ASSERT_NE` or `ASSERT_THROW` if it has a comma
+ * that no parentheses enclose.
  *
  * @section pigeonpulse_guide_assertions_page_fatal Fatal Failures
  * A failed assertion stops the current step. `fail()` does not stop it. Use `fail(true)` to stop.

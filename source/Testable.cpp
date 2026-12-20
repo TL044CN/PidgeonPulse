@@ -18,7 +18,7 @@ void Testable::fail(bool fatal, std::source_location location) {
     }
 }
 
-void Testable::fail_with_exception(std::exception_ptr exception, bool fatal, std::source_location location) {
+void Testable::failWithException(std::exception_ptr exception, bool fatal, std::source_location location) {
     mFailed = true;
     mThrewException = true;
     mFailInfos.push_back({location, std::move(exception)});
@@ -27,56 +27,56 @@ void Testable::fail_with_exception(std::exception_ptr exception, bool fatal, std
     }
 }
 
-void Testable::assert_true(bool condition, std::source_location location) {
+void Testable::assertTrue(bool condition, std::source_location location) {
     if (!condition) {
         fail(true, location);
     }
 }
 
-void Testable::assert_false(bool condition, std::source_location location) {
+void Testable::assertFalse(bool condition, std::source_location location) {
     if (condition) {
         fail(true, location);
     }
 }
 
-std::chrono::duration<double> Testable::get_duration() const {
+std::chrono::duration<double> Testable::getDuration() const {
     if (!mResultReady) {
         throw std::runtime_error("Test has not been run yet.");
     }
     return mEndTime - mStartTime;
 }
 
-bool Testable::result_ready() const {
+bool Testable::resultReady() const {
     return mResultReady;
 }
 
-bool Testable::get_result() const {
+bool Testable::getResult() const {
     if (!mResultReady) {
         throw std::runtime_error("Test has not been run yet.");
     }
     return !mFailed;
 }
 
-bool Testable::threw_exception() const {
+bool Testable::threwException() const {
     return mThrewException;
 }
 
-std::vector<Testable::FailInfo> Testable::get_fail_infos() const {
+std::vector<Testable::FailInfo> Testable::getFailInfos() const {
     return mFailInfos;
 }
 
-std::string Testable::get_name() const {
+std::string Testable::getName() const {
     return mTestName;
 }
 
-bool Testable::run_stage(void (Testable::*stage)(), const std::source_location& location) {
+bool Testable::runStage(void (Testable::*stage)(), const std::source_location& location) {
     try {
         (this->*stage)();
         return true;
     } catch (const AbortTest&) {
         // the failure has been recorded already
     } catch (...) {
-        fail_with_exception(std::current_exception(), false, location);
+        failWithException(std::current_exception(), false, location);
     }
     return false;
 }
@@ -87,13 +87,13 @@ void Testable::operator()() {
     mThrewException = false;
     mFailInfos.clear();
 
-    const bool isSetUp = run_stage(&Testable::setup, std::source_location::current());
+    const bool isSetUp = runStage(&Testable::setup, std::source_location::current());
     mStartTime = std::chrono::steady_clock::now();
     if (isSetUp) {
-        run_stage(&Testable::run, std::source_location::current());
+        runStage(&Testable::run, std::source_location::current());
     }
     mEndTime = std::chrono::steady_clock::now();
-    run_stage(&Testable::teardown, std::source_location::current());
+    runStage(&Testable::teardown, std::source_location::current());
 
     mResultReady = true;
 }
