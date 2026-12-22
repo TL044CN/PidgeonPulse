@@ -4,15 +4,15 @@
  */
 
 /**
- * @page pigeonpulse_guide_running_page Running Tests
+ * @page terntest_guide_running_page Running Tests
  * @tableofcontents
  *
- * @section pigeonpulse_guide_running_page_main The Ready-Made main()
- * Link `PigeonPulse::Main`. The program runs all registered tests and prints the report to the
- * standard output. [pigeon_pulse_add_test()](@ref pigeonpulse_guide_buildsystem_page_add_test) adds
- * the program as a CTest test and names it `<target>.pigeon`.
+ * @section terntest_guide_running_page_main The Ready-Made main()
+ * Link `TernTest::Main`. The program runs all registered tests and prints the report to the
+ * standard output. [tern_add_test()](@ref terntest_guide_buildsystem_page_add_test) adds
+ * the program as a CTest test and names it `<target>.tern`.
  *
- * @section pigeonpulse_guide_running_page_options Command Line Options
+ * @section terntest_guide_running_page_options Command Line Options
  * | Option | Effect |
  * |---|---|
  * | `--filter <pattern>` | Run only the tests that match the pattern. |
@@ -22,44 +22,44 @@
  * | `--color <when>` | Color the report: `auto`, `always` or `never`. The default is `auto`. |
  * | `--progress` | Show the current test in the last row of the terminal. |
  * | `--simple` | Plain text for pipes and logs: no colors, no progress bar, and the report only after all tests ran. |
- * | `--version` | Print the version of PigeonPulse. |
+ * | `--version` | Print the version of TernTest. |
  * | `--help` | Print the options. |
  *
  * You can also write `--filter=<pattern>`, `--junit=<file>` and `--color=<when>`.
  *
  * @code{.sh}
- * ./my_tests.pigeon --list
- * ./my_tests.pigeon --filter 'math.*'
- * ./my_tests.pigeon --filter 'math.addition' --filter '*parse*'
- * ./my_tests.pigeon --junit reports/tests.xml
+ * ./my_tests.tern --list
+ * ./my_tests.tern --filter 'math.*'
+ * ./my_tests.tern --filter 'math.addition' --filter '*parse*'
+ * ./my_tests.tern --junit reports/tests.xml
  * @endcode
  *
- * @section pigeonpulse_guide_running_page_completion Zsh Completion
+ * @section terntest_guide_running_page_completion Zsh Completion
  * In zsh, Tab completes the options of a test program, the values of `--color`, the file of `--junit`
  * and the test names of `--filter`:
  *
  * @code{.sh}
- * ./my_tests.pigeon --fil<Tab>             # --filter=
- * ./my_tests.pigeon --filter <Tab>         # lists the test names
- * ./my_tests.pigeon --filter=math.a<Tab>   # --filter=math.addition
- * ./my_tests.pigeon --color=al<Tab>        # --color=always
+ * ./my_tests.tern --fil<Tab>             # --filter=
+ * ./my_tests.tern --filter <Tab>         # lists the test names
+ * ./my_tests.tern --filter=math.a<Tab>   # --filter=math.addition
+ * ./my_tests.tern --color=al<Tab>        # --color=always
  * @endcode
  *
- * - First [set up the completion](@ref pigeonpulse_guide_buildsystem_page_zsh).
- * - It works for programs whose name ends in `.pigeon`, as
- *   [pigeon_pulse_add_test()](@ref pigeonpulse_guide_buildsystem_page_add_test) names them. Other
+ * - First [set up the completion](@ref terntest_guide_buildsystem_page_zsh).
+ * - It works for programs whose name ends in `.tern`, as
+ *   [tern_add_test()](@ref terntest_guide_buildsystem_page_add_test) names them. Other
  *   programs keep the completion of zsh.
  * - To get the test names, Tab runs the program with `--list`. A program that fails offers no names.
  *   Build the program again to see new tests.
  * - There are no test names if you type the path of the program with a variable, like `$HOME`,
  *   or in quotes.
  *
- * @warning Tab after `--filter` runs any program whose name ends in `.pigeon`. If it has its
- * [own main()](@ref pigeonpulse_guide_running_page_own), this `main()` must call
- * PigeonPulse::runMain(). A `main()` that does not handle `--list` does its usual work on such a Tab.
+ * @warning Tab after `--filter` runs any program whose name ends in `.tern`. If it has its
+ * [own main()](@ref terntest_guide_running_page_own), this `main()` must call
+ * Tern::runMain(). A `main()` that does not handle `--list` does its usual work on such a Tab.
  * Do not write to the standard output before `runMain()`, or these lines show as test names.
  *
- * @section pigeonpulse_guide_running_page_filter Filter Patterns
+ * @section terntest_guide_running_page_filter Filter Patterns
  * A pattern is compared with the full name of a test, which is `collection.name`.
  * - `*` stands for any text, also for no text.
  * - `?` stands for one character.
@@ -69,7 +69,7 @@
  * Put quotes around a pattern, so that the shell does not expand it. Tests that do not match
  * do not run and are not in the reports.
  *
- * @section pigeonpulse_guide_running_page_exit Exit Codes
+ * @section terntest_guide_running_page_exit Exit Codes
  * | Exit code | Meaning |
  * |---|---|
  * | 0 | No test failed. |
@@ -78,7 +78,7 @@
  *
  * A different exit code means that the program ended early.
  *
- * @section pigeonpulse_guide_running_page_report Read the Report
+ * @section terntest_guide_running_page_report Read the Report
  * This program has failing tests:
  *
  * @include failing.cpp
@@ -93,7 +93,7 @@
  * - The report appears while the tests run. Each test shows when it is done, and the output of your
  *   own tests comes in between. With `--simple`, the whole report comes after the last test.
  *
- * @section pigeonpulse_guide_running_page_verbose Verbose Report
+ * @section terntest_guide_running_page_verbose Verbose Report
  * With `--verbose`, the program above prints this report:
  *
  * @verbinclude failing_report_verbose.txt
@@ -102,7 +102,7 @@
  * - The time after a test is the time that `run()` took. `setup()` and `teardown()` do not count.
  * - The time of a collection is the sum of its tests. The last line shows the sum of all tests.
  *
- * @section pigeonpulse_guide_running_page_color Colors
+ * @section terntest_guide_running_page_color Colors
  * In a terminal, the report has colors: green for passed, red for failed, and bold for
  * collection names.
  *
@@ -115,7 +115,7 @@
  * CTest reads the output through a pipe, so `auto` gives no colors there. On Windows, `auto` gives no
  * colors. The JUnit file never has colors.
  *
- * @section pigeonpulse_guide_running_page_progress Progress Bar
+ * @section terntest_guide_running_page_progress Progress Bar
  * With `--progress`, the last row of the terminal shows the state while the tests run:
  *
  * @verbatim
@@ -130,15 +130,15 @@
  * - The program restores the terminal if a test ends the program or crashes it, and after `Ctrl+C`.
  *   After `kill -9`, run the command `reset`.
  *
- * @section pigeonpulse_guide_running_page_simple Simple Output
+ * @section terntest_guide_running_page_simple Simple Output
  * `--simple` gives plain text. It wins against `--color` and `--progress`, in any order. The report
  * comes after the last test, so that it is not mixed with your own output.
  *
  * @code{.sh}
- * ./my_tests.pigeon --simple --verbose | grep "Test failed"
+ * ./my_tests.tern --simple --verbose | grep "Test failed"
  * @endcode
  *
- * @section pigeonpulse_guide_running_page_junit JUnit XML Report
+ * @section terntest_guide_running_page_junit JUnit XML Report
  * Many tools read the JUnit XML format. `--junit <file>` writes it. The missing directories of
  * the path are made. The text report still goes to the output.
  *
@@ -162,9 +162,9 @@
  *
  * @note The file is written after all tests ran. If the program crashes, there is no file.
  *
- * @section pigeonpulse_guide_running_page_own Your Own main()
- * Link `PigeonPulse::PigeonPulse`. To keep the command line options, call
- * PigeonPulse::runMain():
+ * @section terntest_guide_running_page_own Your Own main()
+ * Link `TernTest::TernTest`. To keep the command line options, call
+ * Tern::runMain():
  *
  * @snippet runner_main.cpp main
  *
@@ -172,29 +172,29 @@
  *
  * @code{.cmake}
  * add_executable(my_tests main.cpp tests.cpp)
- * target_link_libraries(my_tests PRIVATE PigeonPulse::PigeonPulse)
- * pigeon_pulse_add_test(NAME my_tests COMMAND my_tests)
+ * target_link_libraries(my_tests PRIVATE TernTest::TernTest)
+ * tern_add_test(NAME my_tests COMMAND my_tests)
  * @endcode
  *
- * To control the run yourself, use the PigeonPulse::TestController. This program runs one
+ * To control the run yourself, use the Tern::TestController. This program runs one
  * collection:
  *
  * @snippet custom_main.cpp main
  *
  * | Function | Effect |
  * |---|---|
- * | PigeonPulse::TestController::runTests() | Run all selected tests that have no result. It takes a PigeonPulse::TestListener, which is called before and after each test. |
- * | PigeonPulse::TestController::runAndReport() | Run the pending tests and write the report to a stream while they run. |
- * | PigeonPulse::TestController::generateReport() | Run the pending tests and make the report of all collections. It takes PigeonPulse::ReportOptions. |
- * | PigeonPulse::TestController::failedCount() | Count the failed tests. Call it after the tests ran. |
- * | PigeonPulse::TestController::setFilter() | Select tests, like `--filter`. |
- * | PigeonPulse::TestController::selectedTestNames() | Get the names, like `--list`. |
- * | PigeonPulse::TestController::generateJUnitReport() | Run the pending tests and make the XML. |
- * | PigeonPulse::TestController::getTestCollection() | Get one collection. It throws if the name is unknown. |
+ * | Tern::TestController::runTests() | Run all selected tests that have no result. It takes a Tern::TestListener, which is called before and after each test. |
+ * | Tern::TestController::runAndReport() | Run the pending tests and write the report to a stream while they run. |
+ * | Tern::TestController::generateReport() | Run the pending tests and make the report of all collections. It takes Tern::ReportOptions. |
+ * | Tern::TestController::failedCount() | Count the failed tests. Call it after the tests ran. |
+ * | Tern::TestController::setFilter() | Select tests, like `--filter`. |
+ * | Tern::TestController::selectedTestNames() | Get the names, like `--list`. |
+ * | Tern::TestController::generateJUnitReport() | Run the pending tests and make the XML. |
+ * | Tern::TestController::getTestCollection() | Get one collection. It throws if the name is unknown. |
  *
  * A test runs one time. A second call of `runTests()` does not run it again.
  *
- * @section pigeonpulse_guide_running_page_limits Limits
+ * @section terntest_guide_running_page_limits Limits
  * - There is no time limit for a test.
  * - A crash or `std::abort()` ends the program. There is no report then.
  * - Tests do not run in parallel.

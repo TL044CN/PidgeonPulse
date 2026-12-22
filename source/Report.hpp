@@ -17,7 +17,7 @@
 #include <string_view>
 #include <vector>
 
-namespace PigeonPulse::detail {
+namespace Tern::detail {
 
 /**
  * @brief The lines which describe one failure: location, message and exception
@@ -44,4 +44,4 @@ std::string milliseconds(double seconds);
  */
 std::string junitReport(const std::vector<std::unique_ptr<TestCollection>>& collections);
 
-} // namespace PigeonPulse::detail
+} // namespace Tern::detail

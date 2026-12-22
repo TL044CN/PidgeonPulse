@@ -1,8 +1,8 @@
-#compdef -P *.pigeon
+#compdef -P *.tern
 
-# zsh completion for the test programs of PigeonPulse. pigeon_pulse_add_test() names them <target>.pigeon.
+# zsh completion for the test programs of TernTest. tern_add_test() names them <target>.tern.
 
-_pigeonpulse_tests() {
+_tern_tests() {
     local output
     local -a names
     # expand a leading ~ in the path, but take characters like ( and * as they are
@@ -25,12 +25,12 @@ if [[ $compstate[context] == redirect ]]; then
 fi
 
 _arguments \
-    '*--filter=[run only tests that match the pattern]:pattern:_pigeonpulse_tests' \
+    '*--filter=[run only tests that match the pattern]:pattern:_tern_tests' \
     '--list[print the test names and do not run them]' \
     '--junit=[also write a JUnit XML report]:file:_files' \
     '(-v --verbose)'{-v,--verbose}'[also list passed tests and times]' \
     '--color=[color the report]:when:(auto always never)' \
     '--progress[show the current test in the last row]' \
     '--simple[plain text for pipes and logs]' \
-    '(- *)--version[print the version of PigeonPulse]' \
+    '(- *)--version[print the version of TernTest]' \
     '(- *)--help[print the options]'

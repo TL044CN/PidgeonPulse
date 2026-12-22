@@ -2,19 +2,19 @@ cmake_minimum_required(VERSION 3.21)
 
 include(cmake/version.cmake)
 
-project(PigeonPulse
+project(TernTest
     VERSION ${PROJECT_VERSION}
     DESCRIPTION "Unit Test Library"
     LANGUAGES CXX
 )
 
-option(PIGEON_PULSE_INSTALL "Add the install rules of PigeonPulse" ${PROJECT_IS_TOP_LEVEL})
-option(PIGEON_PULSE_BUILD_TESTS "Build the tests of PigeonPulse itself" ${PROJECT_IS_TOP_LEVEL})
-option(PIGEON_PULSE_BUILD_DOCS "Add the 'docs' target of PigeonPulse" ${PROJECT_IS_TOP_LEVEL})
+option(TERN_INSTALL "Add the install rules of TernTest" ${PROJECT_IS_TOP_LEVEL})
+option(TERN_BUILD_TESTS "Build the tests of TernTest itself" ${PROJECT_IS_TOP_LEVEL})
+option(TERN_BUILD_DOCS "Add the 'docs' target of TernTest" ${PROJECT_IS_TOP_LEVEL})
 option(BUILD_DOCS_ONLY "Configure only the documentation target" OFF)
-option(PIGEON_PULSE_COVERAGE "Instrument PigeonPulse for coverage and add a 'coverage' target" OFF)
+option(TERN_COVERAGE "Instrument TernTest for coverage and add a 'coverage' target" OFF)
 
-if(PIGEON_PULSE_BUILD_DOCS)
+if(TERN_BUILD_DOCS)
     include(cmake/doxygen.cmake)
     add_doxygen_input(
         include
@@ -37,7 +37,7 @@ endif()
 
 configure_file(source/Version.cpp.in "${CMAKE_CURRENT_BINARY_DIR}/generated/Version.cpp" @ONLY)
 
-add_library(PigeonPulse
+add_library(TernTest
     source/Testable.cpp
     source/TestCollection.cpp
     source/TestController.cpp
@@ -47,36 +47,36 @@ add_library(PigeonPulse
     source/Xml.cpp
     "${CMAKE_CURRENT_BINARY_DIR}/generated/Version.cpp"
 )
-add_library(PigeonPulse::PigeonPulse ALIAS PigeonPulse)
-target_compile_features(PigeonPulse PUBLIC cxx_std_20)
-target_include_directories(PigeonPulse PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
-set_target_properties(PigeonPulse PROPERTIES
+add_library(TernTest::TernTest ALIAS TernTest)
+target_compile_features(TernTest PUBLIC cxx_std_20)
+target_include_directories(TernTest PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+set_target_properties(TernTest PROPERTIES
     VERSION ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
     WINDOWS_EXPORT_ALL_SYMBOLS ON
 )
 
-add_library(PigeonPulseMain STATIC source/PigeonPulse.cpp)
-add_library(PigeonPulse::Main ALIAS PigeonPulseMain)
-target_link_libraries(PigeonPulseMain PUBLIC PigeonPulse)
+add_library(TernTestMain STATIC source/Tern.cpp)
+add_library(TernTest::Main ALIAS TernTestMain)
+target_link_libraries(TernTestMain PUBLIC TernTest)
 
-include(cmake/PigeonPulseAddTest.cmake)
+include(cmake/TernAddTest.cmake)
 
 if(PROJECT_IS_TOP_LEVEL AND NOT MSVC)
-    target_compile_options(PigeonPulse PRIVATE -Wall -Wextra -Wpedantic)
-    target_compile_options(PigeonPulseMain PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(TernTest PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(TernTestMain PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-if(PIGEON_PULSE_INSTALL)
+if(TERN_INSTALL)
     include(cmake/install.cmake)
 endif()
 
-if(PIGEON_PULSE_BUILD_TESTS)
+if(TERN_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
     add_subdirectory(examples)
 endif()
 
-if(PIGEON_PULSE_COVERAGE)
+if(TERN_COVERAGE)
     include(cmake/Coverage.cmake)
 endif()

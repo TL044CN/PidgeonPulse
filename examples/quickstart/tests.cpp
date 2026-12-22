@@ -1,4 +1,4 @@
-#include "PigeonPulse.hpp"
+#include "Tern.hpp"
 
 #include <stdexcept>
 #include <string>
@@ -6,18 +6,18 @@
 
 TEST(strings, parsesNumbers) {
     ASSERT_EQ(std::stoi("42"), 42);
-    ASSERT_THROW(std::stoi("pigeon"), std::invalid_argument);
+    ASSERT_THROW(std::stoi("tern"), std::invalid_argument);
 }
 
-struct Flock : PigeonPulse::Testable {
-    std::vector<std::string> pigeons;
+struct Flock : Tern::Testable {
+    std::vector<std::string> terns;
 
-    void setup() override { pigeons = {"Ada", "Grace"}; }
+    void setup() override { terns = {"Ada", "Grace"}; }
 };
 
-TEST_F(Flock, hasTwoPigeons) { ASSERT_EQ(pigeons.size(), 2); }
+TEST_F(Flock, hasTwoTerns) { ASSERT_EQ(terns.size(), 2); }
 
 TEST_F(Flock, canGrow) {
-    pigeons.push_back("Alan");
-    ASSERT_EQ(pigeons.back(), "Alan");
+    terns.push_back("Alan");
+    ASSERT_EQ(terns.back(), "Alan");
 }

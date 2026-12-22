@@ -17,7 +17,7 @@
 #include <unistd.h>
 #endif
 
-namespace PigeonPulse {
+namespace Tern {
 
 namespace {
 
@@ -42,7 +42,7 @@ constexpr std::string_view cUsage = R"(Options:
   --progress          Show the current test in the last row of the terminal.
   --simple            Plain text for pipes and logs: no colors, no progress bar, and the
                       report only after all tests ran.
-  --version           Print the version of PigeonPulse.
+  --version           Print the version of TernTest.
   --help              Print this text.
 )";
 
@@ -175,7 +175,7 @@ int runMain(int argc, const char* const* argv, std::ostream& out, std::ostream& 
         return cPassed;
     }
     if (options->version) {
-        out << "PigeonPulse " << cProjectVersion.toString() << "\n";
+        out << "TernTest " << cProjectVersion.toString() << "\n";
         return cPassed;
     }
 
@@ -211,4 +211,4 @@ int runMain(int argc, const char* const* argv, std::ostream& out, std::ostream& 
     return TestController::failedCount() == 0 ? cPassed : cFailed;
 }
 
-} // namespace PigeonPulse
+} // namespace Tern

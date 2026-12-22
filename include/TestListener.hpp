@@ -15,7 +15,7 @@
 #include <functional>
 #include <string>
 
-namespace PigeonPulse {
+namespace Tern {
 
 /**
  * @brief Called before and after each test
@@ -25,4 +25,4 @@ namespace PigeonPulse {
  */
 using TestListener = std::function<void(const std::string& name, const Testable& test, bool finished)>;
 
-} // namespace PigeonPulse
+} // namespace Tern

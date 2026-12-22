@@ -1,4 +1,4 @@
-# Install PigeonPulse into an empty prefix, then build and run a project which finds it there
+# Install TernTest into an empty prefix, then build and run a project which finds it there
 function(run)
     execute_process(COMMAND ${ARGN} RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE output)
     if(NOT result EQUAL 0)
@@ -11,23 +11,23 @@ set(toolchain -G ${GENERATOR} -DCMAKE_CXX_COMPILER=${COMPILER} "-DCMAKE_CXX_FLAG
     "-DCMAKE_EXE_LINKER_FLAGS=${LINKER_FLAGS}" "-DCMAKE_SHARED_LINKER_FLAGS=${LINKER_FLAGS}")
 
 run(${CMAKE_COMMAND} -S ${SOURCE_DIR} -B ${WORK_DIR}/library ${toolchain} -DBUILD_SHARED_LIBS=${SHARED} -DCMAKE_BUILD_TYPE=Release
-    -DPIGEON_PULSE_BUILD_TESTS=OFF -DPIGEON_PULSE_BUILD_DOCS=OFF -DPIGEON_PULSE_INSTALL=ON)
+    -DTERN_BUILD_TESTS=OFF -DTERN_BUILD_DOCS=OFF -DTERN_INSTALL=ON)
 run(${CMAKE_COMMAND} --build ${WORK_DIR}/library --config Release)
 run(${CMAKE_COMMAND} --install ${WORK_DIR}/library --config Release --prefix ${WORK_DIR}/prefix)
 
 file(COPY ${SOURCE_DIR}/examples/installed/CMakeLists.txt ${SOURCE_DIR}/examples/quickstart/tests.cpp
      DESTINATION ${WORK_DIR}/project)
 run(${CMAKE_COMMAND} -S ${WORK_DIR}/project -B ${WORK_DIR}/build ${toolchain}
-    -DCMAKE_PREFIX_PATH=${WORK_DIR}/prefix -DPIGEON_PULSE_VERSION=${VERSION})
+    -DCMAKE_PREFIX_PATH=${WORK_DIR}/prefix -DTERN_VERSION=${VERSION})
 run(${CMAKE_COMMAND} --build ${WORK_DIR}/build --config Release)
 run(${CMAKE_CTEST_COMMAND} --test-dir ${WORK_DIR}/build -C Release --output-on-failure)
 
-# pigeon_pulse_add_test() of the package gives the program its name, and the completion is installed
-file(GLOB_RECURSE programs ${WORK_DIR}/build/my_tests.pigeon ${WORK_DIR}/build/my_tests.pigeon.exe)
+# tern_add_test() of the package gives the program its name, and the completion is installed
+file(GLOB_RECURSE programs ${WORK_DIR}/build/my_tests.tern ${WORK_DIR}/build/my_tests.tern.exe)
 if(NOT programs)
-    message(FATAL_ERROR "my_tests.pigeon was not built")
+    message(FATAL_ERROR "my_tests.tern was not built")
 endif()
-file(GLOB_RECURSE completions ${WORK_DIR}/prefix/*/zsh/site-functions/_pigeonpulse)
+file(GLOB_RECURSE completions ${WORK_DIR}/prefix/*/zsh/site-functions/_tern)
 if(NOT completions)
     message(FATAL_ERROR "The zsh completion was not installed")
 endif()
@@ -47,7 +47,7 @@ endfunction()
 
 # Downloads are switched off, so this only works with the installed package
 build_fetch_example(found -DCMAKE_PREFIX_PATH=${WORK_DIR}/prefix -DFETCHCONTENT_FULLY_DISCONNECTED=ON)
-file(STRINGS ${WORK_DIR}/found/CMakeCache.txt package_dir REGEX "^PigeonPulse_DIR:")
+file(STRINGS ${WORK_DIR}/found/CMakeCache.txt package_dir REGEX "^TernTest_DIR:")
 string(FIND "${package_dir}" "${WORK_DIR}/prefix" position)
 if(position EQUAL -1)
     message(FATAL_ERROR "The installed package was not used: ${package_dir}")
@@ -55,4 +55,4 @@ endif()
 
 # Without an installed package the sources are used. The test takes this checkout in place of a download.
 build_fetch_example(fetched -DFETCHCONTENT_TRY_FIND_PACKAGE_MODE=NEVER
-                    -DFETCHCONTENT_SOURCE_DIR_PIGEONPULSE=${SOURCE_DIR})
+                    -DFETCHCONTENT_SOURCE_DIR_TERNTEST=${SOURCE_DIR})

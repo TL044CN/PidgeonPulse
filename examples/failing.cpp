@@ -1,11 +1,11 @@
-#include "PigeonPulse.hpp"
+#include "Tern.hpp"
 
 #include <stdexcept>
 #include <vector>
 
 TEST(report, wrongValue) {
-    const std::vector<int> pigeons{1, 2};
-    ASSERT_EQ(pigeons.size(), 3);
+    const std::vector<int> terns{1, 2};
+    ASSERT_EQ(terns.size(), 3);
 }
 
 TEST(report, severalFailures) {

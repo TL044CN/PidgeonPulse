@@ -1,5 +1,5 @@
-if(NOT PIGEON_PULSE_BUILD_TESTS)
-    message(FATAL_ERROR "PIGEON_PULSE_COVERAGE needs PIGEON_PULSE_BUILD_TESTS")
+if(NOT TERN_BUILD_TESTS)
+    message(FATAL_ERROR "TERN_COVERAGE needs TERN_BUILD_TESTS")
 endif()
 
 find_program(LCOV lcov REQUIRED)
@@ -15,30 +15,30 @@ else()
     message(FATAL_ERROR "Coverage needs GCC or Clang")
 endif()
 
-target_compile_options(PigeonPulse PRIVATE ${flags})
-target_link_options(PigeonPulse PUBLIC ${flags})
+target_compile_options(TernTest PRIVATE ${flags})
+target_link_options(TernTest PUBLIC ${flags})
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     add_custom_target(coverage
         COMMAND ${LCOV} --zerocounters --directory .
-        COMMAND $<TARGET_FILE:PigeonPulse_tests>
+        COMMAND $<TARGET_FILE:TernTest_tests>
         COMMAND ${LCOV} --capture --directory . --base-directory ${PROJECT_SOURCE_DIR} --no-external
                 --output-file coverage.info
         COMMAND ${GENHTML} coverage.info --output-directory out
         WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
-        DEPENDS PigeonPulse_tests
+        DEPENDS TernTest_tests
         VERBATIM
     )
 else()
     add_custom_target(coverage
         COMMAND ${CMAKE_COMMAND} -E env LLVM_PROFILE_FILE=${PROJECT_BINARY_DIR}/coverage.profraw
-                $<TARGET_FILE:PigeonPulse_tests>
+                $<TARGET_FILE:TernTest_tests>
         COMMAND ${LLVM_PROFDATA} merge -sparse coverage.profraw -o coverage.profdata
-        COMMAND ${LLVM_COV} export -format=lcov $<TARGET_FILE:PigeonPulse_tests>
+        COMMAND ${LLVM_COV} export -format=lcov $<TARGET_FILE:TernTest_tests>
                 -instr-profile=coverage.profdata > coverage.lcov
         COMMAND ${GENHTML} coverage.lcov --output-directory out
         WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
-        DEPENDS PigeonPulse_tests
+        DEPENDS TernTest_tests
         VERBATIM
     )
 endif()

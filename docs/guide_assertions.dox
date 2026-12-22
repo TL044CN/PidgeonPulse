@@ -4,10 +4,10 @@
  */
 
 /**
- * @page pigeonpulse_guide_assertions_page Assertions
+ * @page terntest_guide_assertions_page Assertions
  * @tableofcontents
  *
- * @section pigeonpulse_guide_assertions_page_list List
+ * @section terntest_guide_assertions_page_list List
  * | Macro | The test fails if |
  * |---|---|
  * | `ASSERT_TRUE(condition)` | The condition is false. |
@@ -20,7 +20,7 @@
  *
  * A failed assertion stops the current step of the test.
  *
- * @section pigeonpulse_guide_assertions_page_where Where to Use Them
+ * @section terntest_guide_assertions_page_where Where to Use Them
  * Use the macros in member functions of a test or a fixture. This includes the body of `TEST`, the
  * body of `TEST_F`, `setup()`, `teardown()` and lambdas that capture `this`.
  *
@@ -28,10 +28,10 @@
  * - Do not use them in a constructor or a destructor. The program ends.
  * - Use them only on the thread that runs the test. On a different thread, the program ends.
  *
- * @section pigeonpulse_guide_assertions_page_conditions Conditions
+ * @section terntest_guide_assertions_page_conditions Conditions
  * @snippet assertions.cpp conditions
  *
- * @section pigeonpulse_guide_assertions_page_values Values
+ * @section terntest_guide_assertions_page_values Values
  * @snippet assertions.cpp values
  *
  * The two values can have different types:
@@ -42,12 +42,12 @@
  *
  * @note A comma that is not in parentheses separates macro arguments. Put parentheses around such a value.
  *
- * @section pigeonpulse_guide_assertions_page_floating Floating-Point Values
+ * @section terntest_guide_assertions_page_floating Floating-Point Values
  * `ASSERT_EQ` compares floating-point values exactly. To allow a small difference, write this:
  *
  * @snippet assertions.cpp floating
  *
- * @section pigeonpulse_guide_assertions_page_print Your Own Types
+ * @section terntest_guide_assertions_page_print Your Own Types
  * A failed `ASSERT_EQ` or `ASSERT_NE` shows the values. Give your type an `operator<<` to show it.
  * Without it, the report shows the name of the type, for example `<unprintable Point>`.
  * Containers show their elements.
@@ -59,12 +59,12 @@
  *
  * @snippet assertions.cpp printable
  *
- * @section pigeonpulse_guide_assertions_page_exceptions Exceptions
+ * @section terntest_guide_assertions_page_exceptions Exceptions
  * @snippet assertions.cpp exceptions
  *
  * If the statement returns a value that has `[[nodiscard]]`, write `static_cast<void>(statement)`.
  *
- * @section pigeonpulse_guide_assertions_page_fail Explicit Failures
+ * @section terntest_guide_assertions_page_fail Explicit Failures
  * | Call | Effect |
  * |---|---|
  * | `fail()` | The test fails and continues. |
@@ -74,6 +74,6 @@
  * @warning A `catch (...)` block in your test also catches the signal that stops the step.
  * The failure stays recorded, but the step continues.
  *
- * @section pigeonpulse_guide_assertions_page_gtest GoogleTest
+ * @section terntest_guide_assertions_page_gtest GoogleTest
  * The macro names are the same as in GoogleTest. Do not include both libraries in one source file.
  */

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="PigeonPulse" tests="4" failures="2" errors="1" time="0.000012">
+<testsuites name="TernTest" tests="4" failures="2" errors="1" time="0.000012">
   <testsuite name="report" tests="4" failures="2" errors="1" time="0.000012">
     <testcase classname="report" name="wrongValue" time="0.000012">
-      <failure message="ASSERT_EQ(pigeons.size(), 3)">File: failing.cpp:8
-ASSERT_EQ(pigeons.size(), 3)
+      <failure message="ASSERT_EQ(terns.size(), 3)">File: failing.cpp:8
+ASSERT_EQ(terns.size(), 3)
 left: 2
 right: 3
 

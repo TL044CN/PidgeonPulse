@@ -20,7 +20,7 @@
 #include <string>
 #include <vector>
 
-namespace PigeonPulse {
+namespace Tern {
 
 /**
  * @brief A collection of tests
@@ -129,4 +129,4 @@ public:
     inline std::string getName() const { return mTestCollectionName; }
 };
 
-} // namespace PigeonPulse
+} // namespace Tern

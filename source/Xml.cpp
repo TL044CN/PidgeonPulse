@@ -2,7 +2,7 @@
 
 #include <cstddef>
 
-namespace PigeonPulse::detail {
+namespace Tern::detail {
 
 namespace {
 
@@ -89,4 +89,4 @@ std::string XmlElement::toString(std::size_t depth) const {
     return xml + indent + "</" + mName + ">\n";
 }
 
-} // namespace PigeonPulse::detail
+} // namespace Tern::detail

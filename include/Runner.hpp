@@ -12,10 +12,10 @@
 
 #include <iostream>
 
-namespace PigeonPulse {
+namespace Tern {
 
 /**
- * @brief Run the registered tests as the command line arguments say. PigeonPulse::Main calls this.
+ * @brief Run the registered tests as the command line arguments say. TernTest::Main calls this.
  *
  * @param argc number of arguments, as given to main()
  * @param argv the arguments, as given to main(). The first one is the program name.
@@ -26,4 +26,4 @@ namespace PigeonPulse {
  */
 int runMain(int argc, const char* const* argv, std::ostream& out = std::cout, std::ostream& err = std::cerr);
 
-} // namespace PigeonPulse
+} // namespace Tern

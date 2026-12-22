@@ -1,9 +1,9 @@
-#include "PigeonPulse.hpp"
+#include "Tern.hpp"
 
 #include <vector>
 
 //! [fixture]
-struct Stack : PigeonPulse::Testable {
+struct Stack : Tern::Testable {
     std::vector<int> values;
 
     void setup() override { values = {1, 2, 3}; }

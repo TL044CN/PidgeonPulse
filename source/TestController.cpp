@@ -6,7 +6,7 @@
 #include <sstream>
 #include <stdexcept>
 
-namespace PigeonPulse {
+namespace Tern {
 
 TestCollection& TestController::addTestCollection(std::string name) {
     auto& controller = TestController::getInstance();
@@ -29,7 +29,7 @@ void TestController::runTests(const TestListener& listener) {
 
 void TestController::runAndReport(std::ostream& out, const ReportOptions& options, const TestListener& listener) {
     auto& controller = TestController::getInstance();
-    out << "PigeonPulse " << cProjectVersion.toString() << " Unit Test:\n" << std::flush;
+    out << "TernTest " << cProjectVersion.toString() << " Unit Test:\n" << std::flush;
     std::size_t count = 0;
     double seconds = 0;
     for (auto& collection : controller.mTestCollections) {
@@ -98,4 +98,4 @@ TestCollection& TestController::getTestCollection(const std::string& name) {
     throw std::runtime_error("TestCollection not found");
 }
 
-} // namespace PigeonPulse
+} // namespace Tern

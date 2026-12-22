@@ -1,6 +1,6 @@
 #include "Version.hpp"
 
-namespace PigeonPulse {
+namespace Tern {
 
 const Version cProjectVersion{@PROJECT_VERSION_MAJOR@, @PROJECT_VERSION_MINOR@, @PROJECT_VERSION_PATCH@, "@PROJECT_GIT_HASH@"};
 
@@ -8,4 +8,4 @@ std::string Version::toString() const {
     return std::to_string(major) + "." + std::to_string(minor) + "." + std::to_string(patch);
 }
 
-} // namespace PigeonPulse
+} // namespace Tern

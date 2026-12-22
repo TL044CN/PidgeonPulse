@@ -1,4 +1,4 @@
-#include "PigeonPulse.hpp"
+#include "Tern.hpp"
 
 #include <cmath>
 #include <optional>
@@ -49,8 +49,8 @@ TEST(assertions, ownTypes) { ASSERT_EQ((Point{1, 2}), (Point{1, 2})); }
 //! [printable]
 
 //! [exceptions]
-void launch(int pigeons) {
-    if (pigeons < 1) throw std::invalid_argument("no pigeons");
+void launch(int terns) {
+    if (terns < 1) throw std::invalid_argument("no terns");
 }
 
 TEST(assertions, exceptions) {

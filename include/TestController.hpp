@@ -18,7 +18,7 @@
 #include <string>
 #include <vector>
 
-namespace PigeonPulse {
+namespace Tern {
 
 /**
  * @brief The main Controller of the Test System
@@ -105,4 +105,4 @@ public:
      */
     static TestCollection& getTestCollection(const std::string& name);
 };
-} // namespace PigeonPulse
+} // namespace Tern

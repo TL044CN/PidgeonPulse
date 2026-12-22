@@ -4,7 +4,7 @@
  */
 
 /**
- * @page pigeonpulse_guide_getting_started_page Getting Started
+ * @page terntest_guide_getting_started_page Getting Started
  * @tableofcontents
  *
  * You need a C++20 compiler, CMake 3.24 or newer and Git.
@@ -17,40 +17,39 @@ my_project/
     tests.cpp
 @endverbatim
  *
- * @section pigeonpulse_guide_getting_started_page_cmake CMakeLists.txt
+ * @section terntest_guide_getting_started_page_cmake CMakeLists.txt
  * @include fetch/CMakeLists.txt
  *
  * `FetchContent_MakeAvailable()` does these steps:
- * -# It calls `find_package(PigeonPulse 4.4 CONFIG)`. It uses an installed version 4.4 if it finds one.
- * -# If it finds none, it downloads the tag `v4.4` from GitHub and builds it with your project.
+ * -# It calls `find_package(TernTest 4.5 CONFIG)`. It uses an installed version 4.5 if it finds one.
+ * -# If it finds none, it downloads the tag `v4.5` from GitHub and builds it with your project.
  *
  * Both ways give you the same targets, so the rest of the file does not change.
  *
- * - Keep the two version numbers equal: `GIT_TAG v4.4` and `FIND_PACKAGE_ARGS 4.4`. The tag has a `v`, the version does not.
+ * - Keep the two version numbers equal: `GIT_TAG v4.5` and `FIND_PACKAGE_ARGS 4.5`. The tag has a `v`, the version does not.
  * - `FIND_PACKAGE_ARGS` must be the last argument of `FetchContent_Declare()`.
- * - A downloaded PigeonPulse does not build its tests or documentation, and it installs nothing.
+ * - A downloaded TernTest does not build its tests or documentation, and it installs nothing.
  *
- * `pigeon_pulse_add_test()` takes the arguments of `add_test()`. It adds the CTest test `my_tests` and
- * names the program `my_tests.pigeon`. It exists in this form since PigeonPulse 4.4.2. If CMake reports
- * `Unknown CMake command "pigeon_pulse_add_test"`, the PigeonPulse in use is older. See
- * [Add a Test Program](@ref pigeonpulse_guide_buildsystem_page_add_test).
+ * `tern_add_test()` takes the arguments of `add_test()`. It adds the CTest test `my_tests` and
+ * names the program `my_tests.tern`.
+ * See [Add a Test Program](@ref terntest_guide_buildsystem_page_add_test).
  *
- * For other ways, see [Get the Package](@ref pigeonpulse_guide_buildsystem_page_get).
+ * For other ways, see [Get the Package](@ref terntest_guide_buildsystem_page_get).
  *
- * @section pigeonpulse_guide_getting_started_page_tests tests.cpp
- * You do not write a `main()`. `PigeonPulse::Main` has one.
+ * @section terntest_guide_getting_started_page_tests tests.cpp
+ * You do not write a `main()`. `TernTest::Main` has one.
  *
  * @include quickstart/tests.cpp
  *
- * @section pigeonpulse_guide_getting_started_page_run Build and Run
+ * @section terntest_guide_getting_started_page_run Build and Run
  * @code{.sh}
  * cmake -B build
  * cmake --build build
  * ctest --test-dir build --output-on-failure
  * @endcode
  *
- * To see the report, start the program: `./build/my_tests.pigeon`.
+ * To see the report, start the program: `./build/my_tests.tern`.
  *
  * In zsh, Tab can complete the options and the test names of this program. See
- * [Zsh Completion](@ref pigeonpulse_guide_running_page_completion).
+ * [Zsh Completion](@ref terntest_guide_running_page_completion).
  */

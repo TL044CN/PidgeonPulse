@@ -4,31 +4,31 @@
  */
 
 /**
- * @page pigeonpulse_guide_buildsystem_page Build System
+ * @page terntest_guide_buildsystem_page Build System
  * @tableofcontents
  *
- * @section pigeonpulse_guide_buildsystem_page_use Targets
+ * @section terntest_guide_buildsystem_page_use Targets
  * | Target | Contents |
  * |---|---|
- * | `PigeonPulse::PigeonPulse` | The library. You write `main()`. |
- * | `PigeonPulse::Main` | The library and a `main()` that runs all registered tests. |
+ * | `TernTest::TernTest` | The library. You write `main()`. |
+ * | `TernTest::Main` | The library and a `main()` that runs all registered tests. |
  *
- * See [Getting Started](@ref pigeonpulse_guide_getting_started_page) for a complete project.
+ * See [Getting Started](@ref terntest_guide_getting_started_page) for a complete project.
  *
- * @section pigeonpulse_guide_buildsystem_page_add_test Add a Test Program
- * `pigeon_pulse_add_test()` works like `add_test()`, and also names the program for the
- * [zsh completion](@ref pigeonpulse_guide_buildsystem_page_zsh). It exists in this form since
- * PigeonPulse 4.4.2. `find_package()`, `FetchContent` and `add_subdirectory()` give you the function.
+ * @section terntest_guide_buildsystem_page_add_test Add a Test Program
+ * `tern_add_test()` works like `add_test()`, and also names the program for the
+ * [zsh completion](@ref terntest_guide_buildsystem_page_zsh).
+ * `find_package()`, `FetchContent` and `add_subdirectory()` give you the function.
  * You do not need an `include()`.
  *
  * @code{.cmake}
- * pigeon_pulse_add_test(NAME <name> COMMAND <target> [<arg>...] [<option of add_test>...])
+ * tern_add_test(NAME <name> COMMAND <target> [<arg>...] [<option of add_test>...])
  * @endcode
  *
  * | Argument | Effect |
  * |---|---|
  * | `NAME <name>` | The name of the CTest test. |
- * | `COMMAND <target>` | An executable target of your build. Its file becomes `<target>.pigeon`, on Windows `<target>.pigeon.exe`. |
+ * | `COMMAND <target>` | An executable target of your build. Its file becomes `<target>.tern`, on Windows `<target>.tern.exe`. |
  * | `<arg>...` | CTest runs the program with these arguments. |
  * | `<option of add_test>...` | `WORKING_DIRECTORY`, `CONFIGURATIONS` and `COMMAND_EXPAND_LISTS` work as in `add_test()`. |
  *
@@ -38,29 +38,29 @@
  * enable_testing()
  *
  * add_executable(door_tests DoorTests.cpp)
- * target_link_libraries(door_tests PRIVATE door PigeonPulse::Main)
- * pigeon_pulse_add_test(NAME Door COMMAND door_tests)
+ * target_link_libraries(door_tests PRIVATE door TernTest::Main)
+ * tern_add_test(NAME Door COMMAND door_tests)
  * set_tests_properties(Door PROPERTIES TIMEOUT 60)
  *
  * add_executable(slow_tests main.cpp slow_tests.cpp)
- * target_link_libraries(slow_tests PRIVATE PigeonPulse::PigeonPulse)
- * pigeon_pulse_add_test(NAME slow COMMAND slow_tests --filter slow.* --junit slow.xml)
+ * target_link_libraries(slow_tests PRIVATE TernTest::TernTest)
+ * tern_add_test(NAME slow COMMAND slow_tests --filter slow.* --junit slow.xml)
  * @endcode
  *
  * - Call `enable_testing()` yourself. Without it, CTest finds no tests.
- * - The function links nothing. Link `PigeonPulse::Main`, or link `PigeonPulse::PigeonPulse` and
- *   [call runMain()](@ref pigeonpulse_guide_running_page_own) in your `main()`.
- * - The suffix `.pigeon` is part of the file name only, not of the target or test name.
+ * - The function links nothing. Link `TernTest::Main`, or link `TernTest::TernTest` and
+ *   [call runMain()](@ref terntest_guide_running_page_own) in your `main()`.
+ * - The suffix `.tern` is part of the file name only, not of the target or test name.
  * - The function is optional. With `add_test()`, the tests run too, but there is no completion.
  *
- * @section pigeonpulse_guide_buildsystem_page_get Get the Package
+ * @section terntest_guide_buildsystem_page_get Get the Package
  * | Way | Use it if | CMake |
  * |---|---|---|
  * | `FetchContent` with `FIND_PACKAGE_ARGS` | You want the installed library, with a download as the fallback. | 3.24 |
  * | `find_package()` only | The library must be installed, and nothing may be downloaded. | 3.21 |
  * | Git submodule | You keep the sources in your project. | 3.21 |
  *
- * @subsection pigeonpulse_guide_buildsystem_page_fetch Installed First, Then GitHub
+ * @subsection terntest_guide_buildsystem_page_fetch Installed First, Then GitHub
  * @include fetch/CMakeLists.txt
  *
  * These options change the behavior at configure time:
@@ -68,26 +68,26 @@
  * | Option | Effect |
  * |---|---|
  * | `-DFETCHCONTENT_TRY_FIND_PACKAGE_MODE=NEVER` | Ignore installed packages and download. This also applies to your other dependencies. |
- * | `-DFETCHCONTENT_SOURCE_DIR_PIGEONPULSE=<directory>` | Use the sources in this directory. |
+ * | `-DFETCHCONTENT_SOURCE_DIR_TERNTEST=<directory>` | Use the sources in this directory. |
  * | `-DCMAKE_PREFIX_PATH=<directory>` | Also search this directory for an installed package. |
  *
- * CMake keeps the result. After you install or remove PigeonPulse, delete the build directory.
+ * CMake keeps the result. After you install or remove TernTest, delete the build directory.
  *
- * @subsection pigeonpulse_guide_buildsystem_page_submodule Git Submodule
+ * @subsection terntest_guide_buildsystem_page_submodule Git Submodule
  * @code{.sh}
- * git submodule add https://github.com/tl044cn/PigeonPulse.git vendor/PigeonPulse
+ * git submodule add https://github.com/tl044cn/TernTest.git vendor/TernTest
  * @endcode
  *
  * @include quickstart/CMakeLists.txt
  *
  * The subsection for `find_package()` only is
- * [Use the Installed Library](@ref pigeonpulse_guide_buildsystem_page_find).
+ * [Use the Installed Library](@ref terntest_guide_buildsystem_page_find).
  *
- * @section pigeonpulse_guide_buildsystem_page_install Install on the System
+ * @section terntest_guide_buildsystem_page_install Install on the System
  * Build and install a shared library:
  *
  * @code{.sh}
- * cmake -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DPIGEON_PULSE_BUILD_TESTS=OFF
+ * cmake -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DTERN_BUILD_TESTS=OFF
  * cmake --build build
  * sudo cmake --install build
  * @endcode
@@ -95,22 +95,22 @@
  * - Without `BUILD_SHARED_LIBS`, the library is static.
  * - The default prefix is `/usr/local`. To use a different one, add `--prefix <directory>` to the
  *   install command. You do not need `sudo` for a directory that you own.
- * - `PigeonPulse::Main` is always a static library.
+ * - `TernTest::Main` is always a static library.
  *
- * For version 4.4.7, these files are installed below the prefix. The name of the library directory
+ * For version 4.5.7, these files are installed below the prefix. The name of the library directory
  * depends on the system, for example `lib` or `lib64`.
  *
  * | Path | Contents |
  * |---|---|
- * | `include/PigeonPulse-4.4/` | The headers. |
- * | `lib/libPigeonPulse.so.4.4.7` | The shared library. |
- * | `lib/libPigeonPulse.so.4.4` | Link that programs load. |
- * | `lib/libPigeonPulse.so` | Link to the version that was installed last. |
- * | `lib/PigeonPulse-4.4/` | The static libraries. |
- * | `lib/cmake/PigeonPulse-4.4/` | The files for `find_package()` and `pigeon_pulse_add_test()`. |
- * | `share/zsh/site-functions/_pigeonpulse` | The zsh completion. All versions share this file. |
+ * | `include/TernTest-4.5/` | The headers. |
+ * | `lib/libTernTest.so.4.4.7` | The shared library. |
+ * | `lib/libTernTest.so.4.4` | Link that programs load. |
+ * | `lib/libTernTest.so` | Link to the version that was installed last. |
+ * | `lib/TernTest-4.5/` | The static libraries. |
+ * | `lib/cmake/TernTest-4.5/` | The files for `find_package()` and `tern_add_test()`. |
+ * | `share/zsh/site-functions/_tern` | The zsh completion. All versions share this file. |
  *
- * @section pigeonpulse_guide_buildsystem_page_zsh Set Up the Zsh Completion
+ * @section terntest_guide_buildsystem_page_zsh Set Up the Zsh Completion
  * zsh loads completions from the directories in `fpath`. After an install below `/usr` or
  * `/usr/local`, zsh usually finds the file by itself. `~/.zshrc` has to run `compinit`, as
  * shown below. Then start a new shell. If Tab completes nothing, your system does not search this
@@ -119,11 +119,11 @@
  * In the other cases, add the directory to `fpath` in `~/.zshrc`, before the line that runs
  * `compinit`. Use the full path.
  *
- * | How you use PigeonPulse | Directory |
+ * | How you use TernTest | Directory |
  * |---|---|
  * | Installed into your own prefix | `<prefix>/share/zsh/site-functions` |
- * | `FetchContent` that downloads | `<sources>/completions`, where `<sources>` is for example `<build>/_deps/pigeonpulse-src` |
- * | Git submodule | `<sources>/completions`, where `<sources>` is for example `<project>/vendor/PigeonPulse` |
+ * | `FetchContent` that downloads | `<sources>/completions`, where `<sources>` is for example `<build>/_deps/terntest-src` |
+ * | Git submodule | `<sources>/completions`, where `<sources>` is for example `<project>/vendor/TernTest` |
  *
  * @code{.sh}
  * fpath=($HOME/.local/share/zsh/site-functions $fpath)
@@ -132,19 +132,19 @@
  *
  * If your `~/.zshrc` already runs `compinit`, do not add the second line. Then start a new shell.
  *
- * See [Zsh Completion](@ref pigeonpulse_guide_running_page_completion) for what it completes.
+ * See [Zsh Completion](@ref terntest_guide_running_page_completion) for what it completes.
  *
- * @section pigeonpulse_guide_buildsystem_page_find Use the Installed Library
+ * @section terntest_guide_buildsystem_page_find Use the Installed Library
  * @include installed/CMakeLists.txt
  *
- * This needs an installed library. The source file is the same as in [Getting Started](@ref pigeonpulse_guide_getting_started_page).
+ * This needs an installed library. The source file is the same as in [Getting Started](@ref terntest_guide_getting_started_page).
  *
  * - If you installed into your own prefix, configure with `-DCMAKE_PREFIX_PATH=<directory>`.
- * - `find_package(PigeonPulse 4.4 CONFIG REQUIRED)` accepts only versions 4.4.x.
+ * - `find_package(TernTest 4.5 CONFIG REQUIRED)` accepts only versions 4.5.x.
  * - If the system cannot load the shared library after an install, run `sudo ldconfig`.
  *   Some systems do not search `/usr/local/lib`. Add it to the loader configuration.
  *
- * @section pigeonpulse_guide_buildsystem_page_versions Several Versions
+ * @section terntest_guide_buildsystem_page_versions Several Versions
  * Versions with a different MAJOR.MINOR number can be installed at the same time. Ask for the
  * version that you need in `find_package()`. A new PATCH version replaces the headers and the
  * CMake files of the same MAJOR.MINOR version.
@@ -152,7 +152,7 @@
  * The zsh completion is the exception. There is one file for all versions, and the version that was
  * installed last wins.
  *
- * @section pigeonpulse_guide_buildsystem_page_uninstall Uninstall
+ * @section terntest_guide_buildsystem_page_uninstall Uninstall
  * CMake writes each installed file to `build/install_manifest.txt`. Delete these files:
  *
  * @code{.sh}
@@ -163,18 +163,18 @@
  * keep a different one, the completion is gone. Run `sudo cmake --install` again in the build
  * directory of the version that you keep.
  *
- * @section pigeonpulse_guide_buildsystem_page_options Options
+ * @section terntest_guide_buildsystem_page_options Options
  * | Option | Default | Effect |
  * |---|---|---|
  * | `BUILD_SHARED_LIBS` | Off | Build a shared library. |
- * | `PIGEON_PULSE_INSTALL` | On at top level | Add the install rules. |
- * | `PIGEON_PULSE_BUILD_TESTS` | On at top level | Build the tests and examples of PigeonPulse. |
- * | `PIGEON_PULSE_BUILD_DOCS` | On at top level | Add the `docs` target. |
- * | `PIGEON_PULSE_COVERAGE` | Off | Add the `coverage` target. Needs the tests. |
+ * | `TERN_INSTALL` | On at top level | Add the install rules. |
+ * | `TERN_BUILD_TESTS` | On at top level | Build the tests and examples of TernTest. |
+ * | `TERN_BUILD_DOCS` | On at top level | Add the `docs` target. |
+ * | `TERN_COVERAGE` | Off | Add the `coverage` target. Needs the tests. |
  * | `BUILD_DOCS_ONLY` | Off | Configure only the documentation. Top level only. |
  *
- * @section pigeonpulse_guide_buildsystem_page_tests Test the Library
- * The tests of PigeonPulse use Catch2 3. CMake downloads it if it is not installed.
+ * @section terntest_guide_buildsystem_page_tests Test the Library
+ * The tests of TernTest use Catch2 3. CMake downloads it if it is not installed.
  *
  * @code{.sh}
  * cmake -B build
@@ -186,7 +186,7 @@
  * The test `zsh_completion` is disabled if zsh is not installed, and skipped if zsh cannot open a
  * pseudo-terminal.
  *
- * @section pigeonpulse_guide_buildsystem_page_docs Build the Documentation
+ * @section terntest_guide_buildsystem_page_docs Build the Documentation
  * You need Doxygen. Graphviz is optional.
  *
  * @code{.sh}

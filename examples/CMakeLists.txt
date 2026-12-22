@@ -1,23 +1,23 @@
 # The programs which the guides show. They are tests, so that the guides stay correct.
 foreach(example IN ITEMS fixtures classes assertions)
-    add_executable(PigeonPulse_example_${example} ${example}.cpp)
-    target_link_libraries(PigeonPulse_example_${example} PRIVATE PigeonPulse::Main)
-    add_test(NAME example_${example} COMMAND PigeonPulse_example_${example})
+    add_executable(TernTest_example_${example} ${example}.cpp)
+    target_link_libraries(TernTest_example_${example} PRIVATE TernTest::Main)
+    add_test(NAME example_${example} COMMAND TernTest_example_${example})
 endforeach()
 
-add_executable(PigeonPulse_example_custom_main custom_main.cpp)
-target_link_libraries(PigeonPulse_example_custom_main PRIVATE PigeonPulse::PigeonPulse)
-add_test(NAME example_custom_main COMMAND PigeonPulse_example_custom_main)
+add_executable(TernTest_example_custom_main custom_main.cpp)
+target_link_libraries(TernTest_example_custom_main PRIVATE TernTest::TernTest)
+add_test(NAME example_custom_main COMMAND TernTest_example_custom_main)
 
-add_executable(PigeonPulse_example_runner_main runner_main.cpp)
-target_link_libraries(PigeonPulse_example_runner_main PRIVATE PigeonPulse::PigeonPulse)
-pigeon_pulse_add_test(NAME example_runner_main COMMAND PigeonPulse_example_runner_main --filter service.*)
+add_executable(TernTest_example_runner_main runner_main.cpp)
+target_link_libraries(TernTest_example_runner_main PRIVATE TernTest::TernTest)
+tern_add_test(NAME example_runner_main COMMAND TernTest_example_runner_main --filter service.*)
 
 # The report in the guide has to be the report which this program prints
-add_executable(PigeonPulse_example_failing failing.cpp)
-target_link_libraries(PigeonPulse_example_failing PRIVATE PigeonPulse::Main)
+add_executable(TernTest_example_failing failing.cpp)
+target_link_libraries(TernTest_example_failing PRIVATE TernTest::Main)
 add_test(NAME example_report
-    COMMAND ${CMAKE_COMMAND} -DPROGRAM=$<TARGET_FILE:PigeonPulse_example_failing>
+    COMMAND ${CMAKE_COMMAND} -DPROGRAM=$<TARGET_FILE:TernTest_example_failing>
             -DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/failing_report.txt
             -DEXPECTED_VERBOSE=${CMAKE_CURRENT_SOURCE_DIR}/failing_report_verbose.txt
             -DEXPECTED_XML=${CMAKE_CURRENT_SOURCE_DIR}/failing_report.xml
@@ -33,7 +33,7 @@ add_test(NAME example_quickstart
     COMMAND ${CMAKE_CTEST_COMMAND}
             --build-and-test ${CMAKE_CURRENT_SOURCE_DIR}/quickstart ${CMAKE_CURRENT_BINARY_DIR}/quickstart
             --build-generator ${CMAKE_GENERATOR}
-            --build-options -DPIGEON_PULSE_DIR=${PROJECT_SOURCE_DIR} -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}
+            --build-options -DTERN_DIR=${PROJECT_SOURCE_DIR} -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}
                             "-DCMAKE_CXX_FLAGS=${CMAKE_CXX_FLAGS}" "-DCMAKE_EXE_LINKER_FLAGS=${CMAKE_EXE_LINKER_FLAGS}"
             --test-command ${CMAKE_CTEST_COMMAND} --output-on-failure
 )

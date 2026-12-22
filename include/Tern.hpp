@@ -1,7 +1,7 @@
 /**
- * @file PigeonPulse.hpp
+ * @file Tern.hpp
  * @author TL044CN
- * @brief Umbrella header of the PigeonPulse Library
+ * @brief Umbrella header of the TernTest Library
  * @version 0.2
  * @date 2024-04-18
  *
@@ -17,6 +17,6 @@
 #include "Version.hpp"
 
 /**
- * @brief Main Namespace for the PigeonPulse Library
+ * @brief Main Namespace for the TernTest Library
  */
-namespace PigeonPulse {}
+namespace Tern {}

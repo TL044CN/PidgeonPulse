@@ -9,7 +9,7 @@
 #include <ranges>
 #include <sstream>
 
-namespace PigeonPulse::detail {
+namespace Tern::detail {
 
 namespace {
 
@@ -114,7 +114,7 @@ std::string milliseconds(double seconds) {
 
 std::string junitReport(const std::vector<std::unique_ptr<TestCollection>>& collections) {
     XmlElement root("testsuites");
-    root.setAttribute("name", "PigeonPulse");
+    root.setAttribute("name", "TernTest");
     Totals all;
     std::vector<XmlElement> suites;
     for (const auto& collection : collections) {
@@ -146,4 +146,4 @@ std::string junitReport(const std::vector<std::unique_ptr<TestCollection>>& coll
     return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + root.toString();
 }
 
-} // namespace PigeonPulse::detail
+} // namespace Tern::detail

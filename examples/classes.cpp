@@ -1,16 +1,16 @@
-#include "PigeonPulse.hpp"
+#include "Tern.hpp"
 
 //! [class]
 namespace {
 
-struct Addition : PigeonPulse::Testable {
+struct Addition : Tern::Testable {
     Addition() : Testable("addition") {}
 
     void run() override { ASSERT_EQ(1 + 1, 2); }
 } addition;
 
 const bool registered = [] {
-    PigeonPulse::TestController::addTestCollection("math").addTest(&addition);
+    Tern::TestController::addTestCollection("math").addTest(&addition);
     return true;
 }();
 

@@ -1,7 +1,7 @@
 /**
  * @file Assertions.hpp
  * @author TL044CN
- * @brief Assertion macros for use inside a PigeonPulse::Testable
+ * @brief Assertion macros for use inside a Tern::Testable
  * @version 0.1
  * @date 2026-12-20
  *

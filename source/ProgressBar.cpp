@@ -5,7 +5,7 @@
 #include <algorithm>
 
 #if __has_include(<sys/ioctl.h>) && __has_include(<unistd.h>)
-#define PIGEON_PULSE_HAS_TERMINAL
+#define TERN_HAS_TERMINAL
 #include <array>
 #include <csignal>
 #include <cstdio>
@@ -15,7 +15,7 @@
 #include <unistd.h>
 #endif
 
-namespace PigeonPulse::detail {
+namespace Tern::detail {
 
 std::string progressLine(std::size_t done, std::size_t total, std::size_t failed, std::string_view name,
                          std::size_t width) {
@@ -29,7 +29,7 @@ std::string progressLine(std::size_t done, std::size_t total, std::size_t failed
     return line;
 }
 
-#ifdef PIGEON_PULSE_HAS_TERMINAL
+#ifdef TERN_HAS_TERMINAL
 
 namespace {
 
@@ -133,4 +133,4 @@ void ProgressBar::show(std::size_t, std::size_t, std::size_t, std::string_view) 
 
 #endif
 
-} // namespace PigeonPulse::detail
+} // namespace Tern::detail

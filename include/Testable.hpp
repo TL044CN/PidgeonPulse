@@ -20,7 +20,7 @@
 #include <string_view>
 #include <vector>
 
-namespace PigeonPulse {
+namespace Tern {
 
 namespace detail {
 struct TestRegistrar;

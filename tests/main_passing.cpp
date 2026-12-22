@@ -1,11 +1,11 @@
-#include "PigeonPulse.hpp"
+#include "Tern.hpp"
 
 #include <vector>
 
 TEST(passing, plain) { ASSERT_TRUE(true); }
 
 /** setup() has to run for every test of the fixture, each test has its own object */
-struct Numbers : PigeonPulse::Testable {
+struct Numbers : Tern::Testable {
     std::vector<int> values;
     void setup() override { values.push_back(1); }
 };
@@ -21,7 +21,7 @@ TEST_F(Numbers, second) {
 }
 
 TEST(passing, registered) {
-    using PigeonPulse::TestController;
+    using Tern::TestController;
     ASSERT_EQ(TestController::getTestCollection("passing").getName(), "passing");
     ASSERT_EQ(TestController::getTestCollection("Numbers").failedCount(), 0);
 }
