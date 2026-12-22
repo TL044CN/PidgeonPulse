@@ -46,13 +46,11 @@ endfunction()
 
 # All tests, in parallel. The crash is an error.
 check_run(TRUE 6 1 1 0 -j4)
-expect("<testsuite name=\"passing.shared\" tests=\"1\" failures=\"0\" errors=\"0\"")
-expect("<testsuite name=\"failing.shared\" tests=\"2\" failures=\"1\" errors=\"0\"")
-expect("<testsuite name=\"crashing.TernTest\" tests=\"1\" failures=\"0\" errors=\"1\"")
-expect("<testcase classname=\"crashing.TernTest\" name=\"unfinishedRun\"")
+# passing, failing, the test with a fixture and the one below have the collection "shared": 1 + 2 + 1 + 1 tests
+expect("<testsuite name=\"shared\" tests=\"5\" failures=\"1\" errors=\"0\"")
+expect("<testsuite name=\"TernTest\" tests=\"1\" failures=\"0\" errors=\"1\"")
+expect("<testcase classname=\"TernTest\" name=\"unfinishedRun\"")
 expect("<error message=\"the run did not finish\">")
-expect("<testsuite name=\"with fixture &amp; &quot;quotes&quot;.shared\"")
-expect("<testsuite name=\"below.shared\"")
 if(NOT EXISTS ${build}/work/own.xml)
     message(FATAL_ERROR "The --junit argument of a test was not used")
 endif()
@@ -68,8 +66,7 @@ endif()
 check_run(FALSE 5 0 0 3 -R "^(passing|below)$")
 expect("<testsuite name=\"failing\" tests=\"1\" failures=\"0\" errors=\"0\" skipped=\"1\"")
 expect("<testsuite name=\"crashing\" tests=\"1\" failures=\"0\" errors=\"0\" skipped=\"1\"")
-expect("<testsuite name=\"passing.shared\"")
-expect("<testsuite name=\"below.shared\"")
+expect("<testsuite name=\"shared\" tests=\"2\" failures=\"0\" errors=\"0\"")
 
 # Repeated tests, also one with a second fixture
 check_run(FALSE 5 0 0 3 -j4 -R "^(passing|with fixture.*)$" --repeat until-pass:2)

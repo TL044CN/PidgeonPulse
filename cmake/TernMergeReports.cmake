@@ -5,8 +5,9 @@
 # <directory>/tests.cmake lists the test programs, one add_report(<CTest name> <id>) each. A program writes its
 # report to <directory>/<id>.xml.
 #
-# clean deletes the reports of an earlier run. merge puts the reports of this run into <file>. It joins the
-# text of the files as it is. This is safe because TernTest wrote them, and it escapes every '<' in names,
+# clean deletes the reports of an earlier run. merge puts the reports of this run into <file>. Suites with the
+# same name become one suite, and their test cases stay as they are. The script searches the text of the files
+# for tags. This is safe because TernTest wrote them, and it escapes every '<' in names,
 # messages and text, so that tags are only where they look like tags.
 #
 # The reports contain any text, so it must never become a CMake list, where ';' and '[' have a meaning.
@@ -121,7 +122,7 @@ set(all_failures 0)
 set(all_errors 0)
 set(all_skipped 0)
 set(all_microseconds 0)
-set(suites "")
+set(keys "")
 
 foreach(id IN LISTS ids)
     escape_attribute("${name_${id}}" name)
@@ -137,11 +138,7 @@ foreach(id IN LISTS ids)
 did not start its tests\"/>" body)
     else()
         read_report("${file}")
-        if(complete)
-            # test programs can have collections with the same name, so each name gets the CTest name in front
-            string(REPLACE "<testsuite name=\"" "<testsuite name=\"${name}." body "${body}")
-            string(REPLACE "<testcase classname=\"" "<testcase classname=\"${name}." body "${body}")
-        else()
+        if(NOT complete)
             set(tests 1)
             set(failures 0)
             set(errors 1)
@@ -151,10 +148,65 @@ did not start its tests\"/>" body)
         endif()
     endif()
 
-    string(APPEND suites "${body}")
     foreach(count IN ITEMS tests failures errors skipped microseconds)
         math(EXPR all_${count} "${all_${count}} + ${${count}}")
     endforeach()
+
+    # add each suite of this report to the suite with the same name
+    while(TRUE)
+        string(FIND "${body}" "<testsuite " start)
+        if(start EQUAL -1)
+            break()
+        endif()
+        string(SUBSTRING "${body}" ${start} -1 body)
+        string(FIND "${body}" ">" tag_end)
+        string(FIND "${body}" "</testsuite>" close)
+        string(SUBSTRING "${body}" 0 ${tag_end} tag)
+        math(EXPR tag_end "${tag_end} + 1")
+        math(EXPR length "${close} - ${tag_end}")
+        string(SUBSTRING "${body}" ${tag_end} ${length} cases)
+        string(SUBSTRING "${body}" ${close} -1 body)
+        string(REGEX REPLACE "^\r?\n" "" cases "${cases}")
+        string(REGEX REPLACE " +$" "" cases "${cases}")
+
+        string(REGEX MATCH " name=\"([^\"]*)\"" _ "${tag}")
+        set(suite_name "${CMAKE_MATCH_1}")
+        # the name can be any text, so its hash stands for it in variable names and in the list
+        string(SHA1 key "${suite_name}")
+        if(NOT key IN_LIST keys)
+            list(APPEND keys ${key})
+            set(suite_name_${key} "${suite_name}")
+            set(suite_cases_${key} "")
+            foreach(count IN ITEMS tests failures errors skipped microseconds)
+                set(suite_${count}_${key} 0)
+            endforeach()
+        endif()
+        string(APPEND suite_cases_${key} "${cases}")
+
+        foreach(count IN ITEMS tests failures errors skipped)
+            if(tag MATCHES " ${count}=\"([0-9]+)\"")
+                math(EXPR suite_${count}_${key} "${suite_${count}_${key}} + ${CMAKE_MATCH_1}")
+            endif()
+        endforeach()
+        if(tag MATCHES " time=\"([0-9]+)\\.([0-9][0-9][0-9][0-9][0-9][0-9])\"")
+            math(EXPR suite_microseconds_${key}
+                "${suite_microseconds_${key}} + ${CMAKE_MATCH_1} * 1000000 + 1${CMAKE_MATCH_2} - 1000000")
+        endif()
+    endwhile()
+endforeach()
+
+set(suites "")
+foreach(key IN LISTS keys)
+    set(skipped "")
+    if(suite_skipped_${key} GREATER 0)
+        set(skipped " skipped=\"${suite_skipped_${key}}\"")
+    endif()
+    format_seconds(${suite_microseconds_${key}} time)
+    string(APPEND suites
+        "  <testsuite name=\"${suite_name_${key}}\" tests=\"${suite_tests_${key}}\""
+        " failures=\"${suite_failures_${key}}\" errors=\"${suite_errors_${key}}\"${skipped} time=\"${time}\">\n"
+        "${suite_cases_${key}}"
+        "  </testsuite>\n")
 endforeach()
 
 format_seconds(${all_microseconds} time)

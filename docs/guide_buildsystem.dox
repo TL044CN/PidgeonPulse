@@ -70,8 +70,8 @@
  * - Call it before `tern_add_test()`, in the same directory or in a directory above. It covers the
  *   tests which `tern_add_test()` adds in this directory and below. A relative `OUTPUT` is below the
  *   current binary directory. Call it only once in a directory.
- * - In the file, the names of the suites and classes start with the CTest test name, for example
- *   `Door.math`. So two programs can have collections with the same name.
+ * - Collections with the same name in several programs are one suite in the file. Its counts and time are
+ *   the sums. A test which two programs have is in the suite two times.
  * - A program which crashes in a test, or which CTest stops after a timeout, shows as an `error`.
  * - A test which did not run shows as `skipped`.
  * - `--junit` in the arguments of a test still writes the file of that test.
