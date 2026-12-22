@@ -24,8 +24,10 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(PigeonPulse)
 
 enable_testing()
-# builds my_tests.pigeon, links PigeonPulse::Main and adds the CTest test my_tests
-pigeon_pulse_add_test(my_tests tests.cpp)
+add_executable(my_tests tests.cpp)
+target_link_libraries(my_tests PRIVATE PigeonPulse::Main)
+# adds the CTest test my_tests and names the program my_tests.pigeon
+pigeon_pulse_add_test(NAME my_tests COMMAND my_tests)
 ```
 
 `tests.cpp`:
@@ -62,9 +64,9 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-`pigeon_pulse_add_test()` builds the program `build/my_tests.pigeon` and adds the CTest test `my_tests`.
-It exists since PigeonPulse 4.4.1. If CMake reports `Unknown CMake command "pigeon_pulse_add_test"`,
-the PigeonPulse in use is older. The build system guide describes all arguments of the function.
+`pigeon_pulse_add_test()` takes the arguments of `add_test()`. It adds the CTest test `my_tests` and
+names the program `build/my_tests.pigeon`. It exists in this form since PigeonPulse 4.4.2. If CMake reports `Unknown CMake command "pigeon_pulse_add_test"`,
+the PigeonPulse in use is older. The build system guide describes the function.
 
 ## Command Line
 

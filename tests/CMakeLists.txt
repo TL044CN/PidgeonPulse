@@ -21,7 +21,9 @@ include(Catch)
 catch_discover_tests(PigeonPulse_tests)
 
 foreach(outcome passing failing)
-    pigeon_pulse_add_test(PigeonPulse_main_${outcome} main_${outcome}.cpp)
+    add_executable(PigeonPulse_main_${outcome} main_${outcome}.cpp)
+    target_link_libraries(PigeonPulse_main_${outcome} PRIVATE PigeonPulse::Main)
+    pigeon_pulse_add_test(NAME PigeonPulse_main_${outcome} COMMAND PigeonPulse_main_${outcome})
 endforeach()
 set_tests_properties(PigeonPulse_main_failing PROPERTIES WILL_FAIL TRUE)
 
@@ -36,3 +38,7 @@ set_tests_properties(zsh_completion PROPERTIES SKIP_RETURN_CODE 77)
 if(NOT PIGEON_PULSE_ZSH)
     set_tests_properties(zsh_completion PROPERTIES DISABLED TRUE)
 endif()
+
+# The test name and the arguments of pigeon_pulse_add_test() do not have to match the target
+pigeon_pulse_add_test(NAME PigeonPulse_main_verbose COMMAND PigeonPulse_main_passing --verbose)
+set_tests_properties(PigeonPulse_main_verbose PROPERTIES PASS_REGULAR_EXPRESSION "Numbers")

@@ -9,8 +9,8 @@
  *
  * @section pigeonpulse_guide_running_page_main The Ready-Made main()
  * Link `PigeonPulse::Main`. The program runs all registered tests and prints the report to the
- * standard output. [pigeon_pulse_add_test()](@ref pigeonpulse_guide_buildsystem_page_add_test) links
- * it for you and names the program `<target>.pigeon`.
+ * standard output. [pigeon_pulse_add_test()](@ref pigeonpulse_guide_buildsystem_page_add_test) adds
+ * the program as a CTest test and names it `<target>.pigeon`.
  *
  * @section pigeonpulse_guide_running_page_options Command Line Options
  * | Option | Effect |
@@ -168,11 +168,12 @@
  *
  * @snippet runner_main.cpp main
  *
- * In CMake, give [pigeon_pulse_add_test()](@ref pigeonpulse_guide_buildsystem_page_add_test) the
- * option `OWN_MAIN`:
+ * In CMake, link the library and add the test:
  *
  * @code{.cmake}
- * pigeon_pulse_add_test(my_tests main.cpp tests.cpp OWN_MAIN)
+ * add_executable(my_tests main.cpp tests.cpp)
+ * target_link_libraries(my_tests PRIVATE PigeonPulse::PigeonPulse)
+ * pigeon_pulse_add_test(NAME my_tests COMMAND my_tests)
  * @endcode
  *
  * To control the run yourself, use the PigeonPulse::TestController. This program runs one

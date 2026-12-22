@@ -1,25 +1,35 @@
-# pigeon_pulse_add_test(<target> <source>... [OWN_MAIN] [ARGS <arg>...])
+# pigeon_pulse_add_test(NAME <name> COMMAND <target> [<arg>...] [<option of add_test>...])
 #
-# Adds a test program and its CTest test, both with the name <target>. The file of the program is
-# <target>.pigeon (<target>.pigeon.exe on Windows). The zsh completion finds test programs by this name.
+# Works like add_test() for an executable target of this build. It gives the file of <target> the suffix
+# .pigeon (.pigeon.exe on Windows) and adds the CTest test <name>. The zsh completion finds test programs
+# by this suffix.
 #
-#   OWN_MAIN   The sources have their own main(), so link PigeonPulse::PigeonPulse instead of PigeonPulse::Main.
-#              This main() has to call PigeonPulse::runMain().
-#   ARGS       The arguments with which CTest runs the program.
-#
+# It links nothing: link PigeonPulse::Main yourself, or call PigeonPulse::runMain() in your main().
 # Call enable_testing() yourself.
 include_guard(GLOBAL)
 
-function(pigeon_pulse_add_test target)
-    cmake_parse_arguments(PARSE_ARGV 1 arg "OWN_MAIN" "" "ARGS")
-
-    add_executable(${target} ${arg_UNPARSED_ARGUMENTS})
-    if(arg_OWN_MAIN)
-        target_link_libraries(${target} PRIVATE PigeonPulse::PigeonPulse)
-    else()
-        target_link_libraries(${target} PRIVATE PigeonPulse::Main)
+function(pigeon_pulse_add_test)
+    set(program "")
+    list(FIND ARGV COMMAND index)
+    math(EXPR index "${index} + 1")
+    if(ARGV0 STREQUAL "NAME" AND index GREATER 0 AND index LESS ARGC)
+        list(GET ARGV ${index} program)
     endif()
-    set_target_properties(${target} PROPERTIES SUFFIX ".pigeon${CMAKE_EXECUTABLE_SUFFIX}")
 
-    add_test(NAME ${target} COMMAND ${target} ${arg_ARGS})
+    set(type "")
+    if(TARGET "${program}")
+        get_target_property(aliased ${program} ALIASED_TARGET)
+        if(aliased)
+            set(program ${aliased})
+        endif()
+        get_target_property(type ${program} TYPE)
+        get_target_property(imported ${program} IMPORTED)
+    endif()
+    if(NOT type STREQUAL "EXECUTABLE" OR imported)
+        message(FATAL_ERROR "pigeon_pulse_add_test: use NAME <name> COMMAND <target>, "
+            "where <target> is an executable target of this build")
+    endif()
+
+    set_target_properties(${program} PROPERTIES SUFFIX ".pigeon${CMAKE_EXECUTABLE_SUFFIX}")
+    add_test(${ARGV})
 endfunction()

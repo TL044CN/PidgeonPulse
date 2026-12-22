@@ -16,39 +16,42 @@
  * See [Getting Started](@ref pigeonpulse_guide_getting_started_page) for a complete project.
  *
  * @section pigeonpulse_guide_buildsystem_page_add_test Add a Test Program
- * `pigeon_pulse_add_test()` makes a test program and its CTest test. It exists since PigeonPulse
- * 4.4.1. `find_package()`, `FetchContent` and `add_subdirectory()` give you the function. You do not
- * need an `include()`.
+ * `pigeon_pulse_add_test()` works like `add_test()`, and also names the program for the
+ * [zsh completion](@ref pigeonpulse_guide_buildsystem_page_zsh). It exists in this form since
+ * PigeonPulse 4.4.2. `find_package()`, `FetchContent` and `add_subdirectory()` give you the function.
+ * You do not need an `include()`.
  *
  * @code{.cmake}
- * pigeon_pulse_add_test(<target> <source>... [OWN_MAIN] [ARGS <arg>...])
+ * pigeon_pulse_add_test(NAME <name> COMMAND <target> [<arg>...] [<option of add_test>...])
  * @endcode
  *
  * | Argument | Effect |
  * |---|---|
- * | `<target>` | The name of the executable target and of the CTest test. The file of the program is `<target>.pigeon`, on Windows `<target>.pigeon.exe`. |
- * | `<source>...` | The source files. |
- * | `OWN_MAIN` | Your sources have a `main()`. The function links `PigeonPulse::PigeonPulse` instead of `PigeonPulse::Main`. This `main()` must [call runMain()](@ref pigeonpulse_guide_running_page_own). |
- * | `ARGS <arg>...` | CTest runs the program with these arguments. |
+ * | `NAME <name>` | The name of the CTest test. |
+ * | `COMMAND <target>` | An executable target of your build. Its file becomes `<target>.pigeon`, on Windows `<target>.pigeon.exe`. |
+ * | `<arg>...` | CTest runs the program with these arguments. |
+ * | `<option of add_test>...` | `WORKING_DIRECTORY`, `CONFIGURATIONS` and `COMMAND_EXPAND_LISTS` work as in `add_test()`. |
  *
  * This example makes two test programs:
  *
  * @code{.cmake}
  * enable_testing()
  *
- * pigeon_pulse_add_test(math_tests math_tests.cpp vector_tests.cpp)
- * target_link_libraries(math_tests PRIVATE my_math)
+ * add_executable(door_tests DoorTests.cpp)
+ * target_link_libraries(door_tests PRIVATE door PigeonPulse::Main)
+ * pigeon_pulse_add_test(NAME Door COMMAND door_tests)
+ * set_tests_properties(Door PROPERTIES TIMEOUT 60)
  *
- * pigeon_pulse_add_test(slow_tests main.cpp slow_tests.cpp OWN_MAIN ARGS --filter slow.* --junit slow.xml)
+ * add_executable(slow_tests main.cpp slow_tests.cpp)
+ * target_link_libraries(slow_tests PRIVATE PigeonPulse::PigeonPulse)
+ * pigeon_pulse_add_test(NAME slow COMMAND slow_tests --filter slow.* --junit slow.xml)
  * @endcode
  *
  * - Call `enable_testing()` yourself. Without it, CTest finds no tests.
- * - `<target>` is a normal target. To link more libraries, use `target_link_libraries()` with the
- *   keyword `PRIVATE`, `PUBLIC` or `INTERFACE`.
- * - `<target>` is also a normal test, for example for `set_tests_properties()`.
- * - The suffix `.pigeon` tells the [zsh completion](@ref pigeonpulse_guide_buildsystem_page_zsh) that
- *   the program uses PigeonPulse. It is part of the file name only, not of the target or test name.
- * - The function is optional. You can use `add_executable()` and `target_link_libraries()`.
+ * - The function links nothing. Link `PigeonPulse::Main`, or link `PigeonPulse::PigeonPulse` and
+ *   [call runMain()](@ref pigeonpulse_guide_running_page_own) in your `main()`.
+ * - The suffix `.pigeon` is part of the file name only, not of the target or test name.
+ * - The function is optional. With `add_test()`, the tests run too, but there is no completion.
  *
  * @section pigeonpulse_guide_buildsystem_page_get Get the Package
  * | Way | Use it if | CMake |

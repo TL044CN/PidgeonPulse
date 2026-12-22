@@ -30,10 +30,10 @@ my_project/
  * - `FIND_PACKAGE_ARGS` must be the last argument of `FetchContent_Declare()`.
  * - A downloaded PigeonPulse does not build its tests or documentation, and it installs nothing.
  *
- * `pigeon_pulse_add_test(my_tests tests.cpp)` builds the program `my_tests.pigeon`, links
- * `PigeonPulse::Main` to it and adds the CTest test `my_tests`. The function exists since PigeonPulse
- * 4.4.1. If CMake reports `Unknown CMake command "pigeon_pulse_add_test"`, the PigeonPulse in use is
- * older. See [Add a Test Program](@ref pigeonpulse_guide_buildsystem_page_add_test).
+ * `pigeon_pulse_add_test()` takes the arguments of `add_test()`. It adds the CTest test `my_tests` and
+ * names the program `my_tests.pigeon`. It exists in this form since PigeonPulse 4.4.2. If CMake reports
+ * `Unknown CMake command "pigeon_pulse_add_test"`, the PigeonPulse in use is older. See
+ * [Add a Test Program](@ref pigeonpulse_guide_buildsystem_page_add_test).
  *
  * For other ways, see [Get the Package](@ref pigeonpulse_guide_buildsystem_page_get).
  *
