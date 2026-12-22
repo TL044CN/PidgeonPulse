@@ -28,7 +28,7 @@
 #include <cxxabi.h>
 #endif
 
-namespace PigeonPulse::detail {
+namespace Tern::detail {
 
 template<typename T>
 concept CString = std::is_same_v<std::decay_t<T>, char*> || std::is_same_v<std::decay_t<T>, const char*>;
@@ -148,4 +148,4 @@ std::string print(const T& value) {
     }
 }
 
-} // namespace PigeonPulse::detail
+} // namespace Tern::detail

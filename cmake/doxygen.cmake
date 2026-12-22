@@ -4,7 +4,7 @@
 #   finalize_doxygen_input()                      Creates the 'docs' target. Call it one time.
 include_guard(GLOBAL)
 
-set_property(GLOBAL PROPERTY PIGEON_PULSE_DOXYGEN_INPUTS "")
+set_property(GLOBAL PROPERTY TERN_DOXYGEN_INPUTS "")
 
 function(add_doxygen_input)
     foreach(_path IN LISTS ARGN)
@@ -12,7 +12,7 @@ function(add_doxygen_input)
         if(NOT EXISTS "${_path}")
             message(FATAL_ERROR "add_doxygen_input: ${_path} does not exist")
         endif()
-        set_property(GLOBAL APPEND PROPERTY PIGEON_PULSE_DOXYGEN_INPUTS "${_path}")
+        set_property(GLOBAL APPEND PROPERTY TERN_DOXYGEN_INPUTS "${_path}")
     endforeach()
 endfunction()
 
@@ -29,7 +29,7 @@ function(finalize_doxygen_input)
         set(DOXYGEN_HAVE_DOT NO)
     endif()
 
-    get_property(_inputs GLOBAL PROPERTY PIGEON_PULSE_DOXYGEN_INPUTS)
+    get_property(_inputs GLOBAL PROPERTY TERN_DOXYGEN_INPUTS)
     list(REMOVE_DUPLICATES _inputs)
 
     # Doxygen splits INPUT at spaces, so each path needs quotes

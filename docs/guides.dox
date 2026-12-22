@@ -1,16 +1,16 @@
 /**
  * @file guides.dox
- * @brief Guides main page of PigeonPulse
+ * @brief Guides main page of TernTest
  */
 
 /**
- * @page pigeonpulse_guides Guides
+ * @page terntest_guides Guides
  *
  * ## Available Guides
- * - @subpage pigeonpulse_guide_getting_started_page
- * - @subpage pigeonpulse_guide_writing_tests_page
- * - @subpage pigeonpulse_guide_assertions_page
- * - @subpage pigeonpulse_guide_running_page
- * - @subpage pigeonpulse_guide_buildsystem_page
- * - @subpage pigeonpulse_guide_versioning_page
+ * - @subpage terntest_guide_getting_started_page
+ * - @subpage terntest_guide_writing_tests_page
+ * - @subpage terntest_guide_assertions_page
+ * - @subpage terntest_guide_running_page
+ * - @subpage terntest_guide_buildsystem_page
+ * - @subpage terntest_guide_versioning_page
  */

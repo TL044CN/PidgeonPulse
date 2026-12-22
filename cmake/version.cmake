@@ -16,7 +16,7 @@
 #   - CMake reads the version when it configures. A new tag does not change the version until you configure again.
 find_package(Git QUIET)
 
-set(PROJECT_VERSION_DEFAULT_MAJOR_MINOR "4.4")
+set(PROJECT_VERSION_DEFAULT_MAJOR_MINOR "4.5")
 set(PROJECT_GIT_HASH "unknown")
 
 # Only trust Git if this directory is the root of its own repository. A copy of the sources inside

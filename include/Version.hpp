@@ -1,7 +1,7 @@
 /**
  * @file Version.hpp
  * @author TL044CN
- * @brief Version of the PigeonPulse Library
+ * @brief Version of the TernTest Library
  * @version 0.1
  * @date 2026-12-20
  *
@@ -13,7 +13,7 @@
 #include <string>
 #include <string_view>
 
-namespace PigeonPulse {
+namespace Tern {
 
 /**
  * @brief The version of the library.
@@ -39,4 +39,4 @@ struct Version {
  */
 extern const Version cProjectVersion;
 
-} // namespace PigeonPulse
+} // namespace Tern

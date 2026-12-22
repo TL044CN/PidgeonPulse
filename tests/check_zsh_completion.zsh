@@ -1,4 +1,4 @@
-# Test completions/_pigeonpulse in an interactive zsh.
+# Test completions/_tern in an interactive zsh.
 #
 #   zsh -f check_zsh_completion.zsh <test program> <completion directory> <work directory>
 #
@@ -12,26 +12,26 @@ typeset spaced='with space (1)'
 rm -rf -- $work
 mkdir -p -- $work/$spaced && cd -- $work || exit 1
 
-ln -s -- $program tests.pigeon
-ln -s -- $program $spaced/tests.pigeon
+ln -s -- $program tests.tern
+ln -s -- $program $spaced/tests.tern
 ln -s -- $program plain
 : >redirected.txt
 
 # writes down how it is called. cat would wait forever if the standard input were the terminal.
-cat >fake.pigeon <<'END'
+cat >fake.tern <<'END'
 #!/bin/sh
 echo "$@" >>calls.log
 cat >/dev/null
 echo fake.one
 echo fake.two
 END
-cat >broken.pigeon <<'END'
+cat >broken.tern <<'END'
 #!/bin/sh
 echo garbage
 printf 'broken%s\n' -message >&2
 exit 1
 END
-chmod +x fake.pigeon broken.pigeon
+chmod +x fake.tern broken.tern
 
 # The shell under test. Ctrl+X Ctrl+W writes the command line to the file "buffer" and clears it.
 cat >setup.zsh <<END
@@ -96,29 +96,29 @@ zpty shell zsh -f -i || exit 77
 zpty -w shell 'source ./setup.zsh'
 wait_for ready || give_up setup
 
-check 'option name' './tests.pigeon --col' './tests.pigeon --color='
-check 'option value' './tests.pigeon --color=al' './tests.pigeon --color=always '
-check 'test name' './tests.pigeon --filter Numbers.f' './tests.pigeon --filter Numbers.first '
-check 'test name after =' './tests.pigeon --filter=Numbers.s' './tests.pigeon --filter=Numbers.second '
-check 'common start of names' './tests.pigeon --filter Nu' './tests.pigeon --filter Numbers.'
-check 'second filter' './tests.pigeon --filter passing.plain --filter Numbers.s' \
-    './tests.pigeon --filter passing.plain --filter Numbers.second '
-check 'path with spaces' './with\ space\ \(1\)/tests.pigeon --filter Numbers.f' \
-    './with\ space\ \(1\)/tests.pigeon --filter Numbers.first '
-check 'path with ~' '~/tests.pigeon --filter Numbers.f' '~/tests.pigeon --filter Numbers.first '
+check 'option name' './tests.tern --col' './tests.tern --color='
+check 'option value' './tests.tern --color=al' './tests.tern --color=always '
+check 'test name' './tests.tern --filter Numbers.f' './tests.tern --filter Numbers.first '
+check 'test name after =' './tests.tern --filter=Numbers.s' './tests.tern --filter=Numbers.second '
+check 'common start of names' './tests.tern --filter Nu' './tests.tern --filter Numbers.'
+check 'second filter' './tests.tern --filter passing.plain --filter Numbers.s' \
+    './tests.tern --filter passing.plain --filter Numbers.second '
+check 'path with spaces' './with\ space\ \(1\)/tests.tern --filter Numbers.f' \
+    './with\ space\ \(1\)/tests.tern --filter Numbers.first '
+check 'path with ~' '~/tests.tern --filter Numbers.f' '~/tests.tern --filter Numbers.first '
 
-check 'no options without .pigeon' './plain --col' './plain --col'
-check 'no test names without .pigeon' './plain --filter Numbers.f' './plain --filter Numbers.f'
+check 'no options without .tern' './plain --col' './plain --col'
+check 'no test names without .tern' './plain --filter Numbers.f' './plain --filter Numbers.f'
 
-check 'file after >' './tests.pigeon > redir' './tests.pigeon > redirected.txt '
-check 'file after 2>' './tests.pigeon --simple 2>redir' './tests.pigeon --simple 2>redirected.txt '
-check 'file after <' './tests.pigeon --filter < redir' './tests.pigeon --filter < redirected.txt '
+check 'file after >' './tests.tern > redir' './tests.tern > redirected.txt '
+check 'file after 2>' './tests.tern --simple 2>redir' './tests.tern --simple 2>redirected.txt '
+check 'file after <' './tests.tern --filter < redir' './tests.tern --filter < redirected.txt '
 
-check 'names from a script' './fake.pigeon --filter ' './fake.pigeon --filter fake.'
+check 'names from a script' './fake.tern --filter ' './fake.tern --filter fake.'
 typeset calls="$(<calls.log)"
 [[ $calls == --list ]] || fail "one Tab has to run the program one time with --list, the calls were: ${(qq)calls}"
 
-check 'failing program' './broken.pigeon --filter gar' './broken.pigeon --filter gar'
+check 'failing program' './broken.tern --filter gar' './broken.tern --filter gar'
 [[ $terminal != *broken-message* ]] || fail "the error output of the program is shown: ${(V)terminal}"
 
 zpty -d shell

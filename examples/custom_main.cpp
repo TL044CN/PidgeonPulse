@@ -1,5 +1,5 @@
 //! [main]
-#include "PigeonPulse.hpp"
+#include "Tern.hpp"
 
 #include <cstdlib>
 #include <iostream>
@@ -9,7 +9,7 @@ TEST(fast, truth) { ASSERT_TRUE(true); }
 TEST(slow, skippedByThisProgram) { fail(); }
 
 int main() {
-    auto& collection = PigeonPulse::TestController::getTestCollection("fast");
+    auto& collection = Tern::TestController::getTestCollection("fast");
 
     std::cout << collection.generateReport();
 

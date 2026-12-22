@@ -1,5 +1,5 @@
-#include "PigeonPulse.hpp"
 #include "ProgressBar.hpp"
+#include "Tern.hpp"
 #include "Xml.hpp"
 
 #include <filesystem>
@@ -15,9 +15,9 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
-using PigeonPulse::Testable;
-using PigeonPulse::TestCollection;
-using PigeonPulse::TestController;
+using Tern::Testable;
+using Tern::TestCollection;
+using Tern::TestController;
 
 namespace {
 
@@ -267,9 +267,9 @@ TEST_CASE("the controller counts failures of all collections", "[controller]") {
 }
 
 TEST_CASE("the version is readable and part of the report", "[version]") {
-    const PigeonPulse::Version version{4, 1, 3, "abc"};
+    const Tern::Version version{4, 1, 3, "abc"};
     CHECK(version.toString() == "4.1.3");
-    CHECK(TestController::generateReport().find(PigeonPulse::cProjectVersion.toString()) != std::string::npos);
+    CHECK(TestController::generateReport().find(Tern::cProjectVersion.toString()) != std::string::npos);
 }
 
 TEST_CASE("values of different types compare by meaning", "[assert]") {
@@ -287,7 +287,7 @@ TEST_CASE("values of different types compare by meaning", "[assert]") {
 }
 
 TEST_CASE("values have a readable text", "[print]") {
-    using PigeonPulse::detail::print;
+    using Tern::detail::print;
     enum class Colour {
         red,
         green
@@ -345,7 +345,7 @@ TEST_CASE("a C string pointer compares with a literal", "[assert]") {
 }
 
 TEST_CASE("byte pointers are printed as addresses", "[print]") {
-    using PigeonPulse::detail::print;
+    using Tern::detail::print;
     const unsigned char bytes[] = {'h', 'i'};
     const unsigned char* pointer = bytes;
     const signed char* null = nullptr;
@@ -361,7 +361,7 @@ struct Square {};
 } // namespace shapes
 
 TEST_CASE("unprintable values show their type", "[print]") {
-    using PigeonPulse::detail::print;
+    using Tern::detail::print;
     CHECK(print(shapes::Square{}) == "<unprintable shapes::Square>");
     const shapes::Circle circle;
     const shapes::Shape& shape = circle;
@@ -370,7 +370,7 @@ TEST_CASE("unprintable values show their type", "[print]") {
 }
 
 TEST_CASE("XML text is escaped", "[xml]") {
-    using PigeonPulse::detail::escapeXml;
+    using Tern::detail::escapeXml;
     CHECK(escapeXml("a<b>&\"c'\n") == "a&lt;b&gt;&amp;\"c'\n");
     CHECK(escapeXml("\"\n\t\r", true) == "&quot;&#10;&#9;&#13;");
     CHECK(escapeXml("gr\xC3\xBC\xF0\x9F\x90\xA6") == "gr\xC3\xBC\xF0\x9F\x90\xA6");
@@ -385,12 +385,12 @@ TEST_CASE("XML text is escaped", "[xml]") {
 }
 
 TEST_CASE("XML elements are nested and closed", "[xml]") {
-    PigeonPulse::detail::XmlElement root("a");
-    PigeonPulse::detail::XmlElement child("b");
+    Tern::detail::XmlElement root("a");
+    Tern::detail::XmlElement child("b");
     child.setAttribute("key", "<");
     child.setText("&");
     root.addChild(child);
-    root.addChild(PigeonPulse::detail::XmlElement("c"));
+    root.addChild(Tern::detail::XmlElement("c"));
     CHECK(root.toString() == "<a>\n  <b key=\"&lt;\">&amp;</b>\n  <c/>\n</a>\n");
 }
 
@@ -440,7 +440,7 @@ TEST_CASE("the command line selects, lists and reports", "[runner]") {
     std::ostringstream err;
     const auto run = [&](std::vector<const char*> arguments) {
         arguments.insert(arguments.begin(), "tests");
-        return PigeonPulse::runMain(static_cast<int>(arguments.size()), arguments.data(), out, err);
+        return Tern::runMain(static_cast<int>(arguments.size()), arguments.data(), out, err);
     };
 
     SECTION("list") {
@@ -463,10 +463,10 @@ TEST_CASE("the command line selects, lists and reports", "[runner]") {
         CHECK(run({"--help"}) == 0);
         CHECK(out.str().find("--junit <file>") != std::string::npos);
         CHECK(run({"--version"}) == 0);
-        CHECK(out.str().find(PigeonPulse::cProjectVersion.toString()) != std::string::npos);
+        CHECK(out.str().find(Tern::cProjectVersion.toString()) != std::string::npos);
     }
     SECTION("JUnit file") {
-        const auto directory = std::filesystem::temp_directory_path() / "pigeon_pulse_junit_test";
+        const auto directory = std::filesystem::temp_directory_path() / "tern_junit_test";
         const auto file = directory / "nested" / "report.xml";
         CHECK(run({"--filter", "cli.*", "--junit", file.string().c_str()}) == 1);
         std::stringstream xml;
@@ -499,14 +499,14 @@ TEST_CASE("an error reports the message of the exception, not of an earlier asse
 }
 
 TEST_CASE("a run without tests does not leave an old JUnit report", "[runner]") {
-    const auto file = std::filesystem::temp_directory_path() / "pigeon_pulse_old_report.xml";
+    const auto file = std::filesystem::temp_directory_path() / "tern_old_report.xml";
     std::ofstream(file) << "old";
     const std::string path = file.string();
     const char* arguments[] = {"tests", "--filter", "no.such.test", "--junit", path.c_str()};
     std::ostringstream out;
     std::ostringstream err;
 
-    CHECK(PigeonPulse::runMain(5, arguments, out, err) == 2);
+    CHECK(Tern::runMain(5, arguments, out, err) == 2);
     CHECK_FALSE(std::filesystem::exists(file));
     TestController::setFilter({});
 }
@@ -546,7 +546,7 @@ TEST_CASE("the command line controls detail and color", "[runner]") {
     const auto run = [&](std::vector<const char*> arguments) {
         arguments.insert(arguments.begin(), {"tests", "--filter", "flags.*"});
         out.str("");
-        return PigeonPulse::runMain(static_cast<int>(arguments.size()), arguments.data(), out, err);
+        return Tern::runMain(static_cast<int>(arguments.size()), arguments.data(), out, err);
     };
     const auto contains = [&](std::string_view text) { return out.str().find(text) != std::string::npos; };
 
@@ -568,7 +568,7 @@ TEST_CASE("the command line controls detail and color", "[runner]") {
 }
 
 TEST_CASE("the progress line shows the state and fits the terminal", "[progress]") {
-    using PigeonPulse::detail::progressLine;
+    using Tern::detail::progressLine;
     CHECK(progressLine(0, 4, 0, "a.b", 80) == "[--------------------] 0/4, 0 failed: a.b");
     CHECK(progressLine(2, 4, 1, "a.b", 80) == "[##########----------] 2/4, 1 failed: a.b");
     CHECK(progressLine(4, 4, 0, "a.b", 80) == "[####################] 4/4, 0 failed: a.b");
@@ -603,7 +603,7 @@ TEST_CASE("simple output has no escape sequences", "[runner]") {
     std::ostringstream out;
     std::ostringstream err;
 
-    CHECK(PigeonPulse::runMain(7, arguments, out, err) == 0);
+    CHECK(Tern::runMain(7, arguments, out, err) == 0);
     CHECK(out.str().find("Test passed: plain") != std::string::npos);
     CHECK(out.str().find('\033') == std::string::npos);
     TestController::setFilter({});
@@ -628,7 +628,7 @@ TEST_CASE("the report is written while the tests run", "[runner]") {
         arguments.insert(arguments.begin(), {"tests", "--filter", "live.*", "-v"});
         out.str("");
         beforeSecond.clear();
-        return PigeonPulse::runMain(static_cast<int>(arguments.size()), arguments.data(), out, err);
+        return Tern::runMain(static_cast<int>(arguments.size()), arguments.data(), out, err);
     };
 
     CHECK(run({}) == 0);

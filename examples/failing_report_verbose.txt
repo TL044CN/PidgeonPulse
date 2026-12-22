@@ -1,8 +1,8 @@
-PigeonPulse 4.4.0 Unit Test:
+TernTest 4.5.0 Unit Test:
 Test Collection: report
 	Test failed: wrongValue (0.012 ms)
 	 File: failing.cpp:8
-	 ASSERT_EQ(pigeons.size(), 3)
+	 ASSERT_EQ(terns.size(), 3)
 	 left: 2
 	 right: 3
 

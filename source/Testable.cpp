@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace PigeonPulse {
+namespace Tern {
 
 Testable::Testable(std::string name) : mTestName(std::move(name)) {}
 
@@ -97,4 +97,4 @@ void Testable::operator()() {
     mResultReady = true;
 }
 
-} // namespace PigeonPulse
+} // namespace Tern

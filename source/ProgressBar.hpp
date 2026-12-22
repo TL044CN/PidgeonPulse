@@ -15,7 +15,7 @@
 #include <string>
 #include <string_view>
 
-namespace PigeonPulse::detail {
+namespace Tern::detail {
 
 /**
  * @brief Make the text of the status line, for example "[####----] 2/4, 1 failed: math.addition"
@@ -56,4 +56,4 @@ private:
     int mRows = 0;
 };
 
-} // namespace PigeonPulse::detail
+} // namespace Tern::detail

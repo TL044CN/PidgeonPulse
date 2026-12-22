@@ -4,10 +4,10 @@
  */
 
 /**
- * @page pigeonpulse_guide_versioning_page Versioning
+ * @page terntest_guide_versioning_page Versioning
  * @tableofcontents
  *
- * @section pigeonpulse_guide_versioning_page_scheme Version Number
+ * @section terntest_guide_versioning_page_scheme Version Number
  * The version has the form `MAJOR.MINOR.PATCH`.
  *
  * | Part | Source |
@@ -15,15 +15,15 @@
  * | MAJOR and MINOR | The newest tag on the first-parent line of the current commit, for example `v4.2` or `4.2`. Use the same spelling for all tags. |
  * | PATCH | The number of commits on the first-parent line since that tag. |
  *
- * If there is no tag, the version is `4.4.<number of commits>`.
- * If the sources are not a Git repository, the version is `4.4.0`.
+ * If there is no tag, the version is `4.5.<number of commits>`.
+ * If the sources are not a Git repository, the version is `4.5.0`.
  *
- * @section pigeonpulse_guide_versioning_page_release Make a Release
+ * @section terntest_guide_versioning_page_release Make a Release
  * Make an annotated tag on the main branch. Then configure the project again.
  *
  * @code{.sh}
- * git tag -a v4.4 -m "Release 4.4"
- * git push origin v4.4
+ * git tag -a v4.5 -m "Release 4.5"
+ * git push origin v4.5
  * cmake -B build
  * @endcode
  *
@@ -33,6 +33,6 @@
  * A new commit starts the configuration at the next build. A new tag does not.
  * A shallow clone has no tags.
  *
- * @section pigeonpulse_guide_versioning_page_code Use the Version in Code
- * PigeonPulse::cProjectVersion holds the version and the commit. The report shows the version.
+ * @section terntest_guide_versioning_page_code Use the Version in Code
+ * Tern::cProjectVersion holds the version and the commit. The report shows the version.
  */

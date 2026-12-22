@@ -10,7 +10,7 @@
  */
 #pragma once
 
-namespace PigeonPulse {
+namespace Tern {
 
 /**
  * @brief How the text report looks. The default is plain text with the failed tests only.
@@ -20,4 +20,4 @@ struct ReportOptions {
     bool color = false;   ///< Color the output with ANSI escape sequences.
 };
 
-} // namespace PigeonPulse
+} // namespace Tern

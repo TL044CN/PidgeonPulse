@@ -15,7 +15,7 @@
 #include <utility>
 #include <vector>
 
-namespace PigeonPulse::detail {
+namespace Tern::detail {
 
 /**
  * @brief Make text safe for XML
@@ -57,4 +57,4 @@ public:
     std::string toString(std::size_t depth = 0) const;
 };
 
-} // namespace PigeonPulse::detail
+} // namespace Tern::detail

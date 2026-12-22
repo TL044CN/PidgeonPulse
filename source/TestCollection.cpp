@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace PigeonPulse {
+namespace Tern {
 
 TestCollection::TestCollection(std::string name) : mTestCollectionName(std::move(name)) {}
 
@@ -134,4 +134,4 @@ std::string TestCollection::generateReport(const ReportOptions& options) {
     return report.str();
 }
 
-} // namespace PigeonPulse
+} // namespace Tern

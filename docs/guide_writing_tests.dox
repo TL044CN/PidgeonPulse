@@ -4,12 +4,12 @@
  */
 
 /**
- * @page pigeonpulse_guide_writing_tests_page Writing Tests
+ * @page terntest_guide_writing_tests_page Writing Tests
  * @tableofcontents
  *
- * Include `PigeonPulse.hpp`. It gives you all of the library.
+ * Include `Tern.hpp`. It gives you all of the library.
  *
- * @section pigeonpulse_guide_writing_tests_page_test Simple Tests
+ * @section terntest_guide_writing_tests_page_test Simple Tests
  * `TEST(collection, name)` makes a test and registers it. The body of the test follows.
  *
  * @code{.cpp}
@@ -20,9 +20,9 @@
  * - Tests with the same collection name are in one collection, also from different source files.
  * - One source file cannot define the same pair two times.
  *
- * @section pigeonpulse_guide_writing_tests_page_fixture Fixtures
+ * @section terntest_guide_writing_tests_page_fixture Fixtures
  * Use a fixture if tests need the same data or helper functions. A fixture is a class that derives
- * from PigeonPulse::Testable. `TEST_F(fixture, name)` makes a test that derives from the fixture.
+ * from Tern::Testable. `TEST_F(fixture, name)` makes a test that derives from the fixture.
  * The collection has the name of the fixture.
  *
  * @snippet fixtures.cpp fixture
@@ -34,7 +34,7 @@
  * - Write the fixture name without `::`. Put `TEST_F` into the namespace of the fixture.
  * - A failure in a helper function shows the line in the helper function.
  *
- * @section pigeonpulse_guide_writing_tests_page_stages Steps of a Test
+ * @section terntest_guide_writing_tests_page_stages Steps of a Test
  * Each test runs these steps:
  * -# `setup()`
  * -# `run()`, only if `setup()` finished. The body of `TEST` and `TEST_F` is `run()`.
@@ -42,31 +42,30 @@
  *
  * An exception that leaves a step makes the test fail. The other tests still run.
  *
- * @section pigeonpulse_guide_writing_tests_page_class Classes Without Macros
+ * @section terntest_guide_writing_tests_page_class Classes Without Macros
  * You can write the class and register an object yourself. Use this if you must control how the
  * object is made.
  *
  * @snippet classes.cpp class
  *
- * @note PigeonPulse::TestCollection::addTest() does not take ownership. The object must live longer
- * than the collection. PigeonPulse::TestCollection::addOwnedTest() takes a `std::unique_ptr` and
+ * @note Tern::TestCollection::addTest() does not take ownership. The object must live longer
+ * than the collection. Tern::TestCollection::addOwnedTest() takes a `std::unique_ptr` and
  * keeps the object.
  *
- * @section pigeonpulse_guide_writing_tests_page_files Several Source Files
+ * @section terntest_guide_writing_tests_page_files Several Source Files
  * Add all source files to one executable.
  *
  * @code{.cmake}
  * add_executable(my_tests math_tests.cpp string_tests.cpp)
- * target_link_libraries(my_tests PRIVATE PigeonPulse::Main)
- * pigeon_pulse_add_test(NAME my_tests COMMAND my_tests)
+ * target_link_libraries(my_tests PRIVATE TernTest::Main)
+ * tern_add_test(NAME my_tests COMMAND my_tests)
  * @endcode
  *
- * See [Add a Test Program](@ref pigeonpulse_guide_buildsystem_page_add_test). The function exists
- * in this form since PigeonPulse 4.4.2.
+ * See [Add a Test Program](@ref terntest_guide_buildsystem_page_add_test).
  *
  * @warning Do not put tests into a static library. The linker removes them, and they do not run.
  *
- * @section pigeonpulse_guide_writing_tests_page_order Order
+ * @section terntest_guide_writing_tests_page_order Order
  * A collection runs all its tests before the next collection starts. In one source file,
  * collections run in the order in which their names first occur. The tests of one collection run
  * in the order in which you write them. The order between source files is not defined.
