@@ -17,7 +17,7 @@
  * |---|---|
  * | `--filter <pattern>` | Run only the tests that match the pattern. |
  * | `--list` | Print the names of the tests. Do not run them. |
- * | `--junit <file>` | Also write a JUnit XML report to the file. |
+ * | `--junit <file>` | Also write a JUnit XML report to the file. Give the option again for more files. |
  * | `-v`, `--verbose` | Also list passed tests, and show how long the tests took. |
  * | `--color <when>` | Color the report: `auto`, `always` or `never`. The default is `auto`. |
  * | `--progress` | Show the current test in the last row of the terminal. |
@@ -145,6 +145,14 @@
  * The program deletes an existing file before it runs the tests. A file that exists after a run
  * is from that run. `--help`, `--list`, `--version` and wrong arguments do not touch the file.
  *
+ * Before the first test, the program writes a report with one `error`, which says that the run did not
+ * finish. The real report replaces it after the last test. So the file still shows an error if the program
+ * crashes, is stopped or calls `std::exit()`. This is not done if the path is not a regular file, for
+ * example a pipe or `/dev/stdout`.
+ *
+ * With several `--junit` options, each file gets the report. To get one file for several test programs,
+ * use [tern_merge_reports()](@ref terntest_guide_buildsystem_page_merge).
+ *
  * For the program above, the file contains this:
  *
  * @verbinclude failing_report.xml
@@ -160,7 +168,8 @@
  * A test has one `failure` or `error` element. Its text contains all failures of the test.
  * Bytes that are not valid in XML show as the replacement character U+FFFD.
  *
- * @note The file is written after all tests ran. If the program crashes, there is no file.
+ * @note The results are written after all tests ran. If the program crashes, the file does not tell which
+ * test it was.
  *
  * @section terntest_guide_running_page_own Your Own main()
  * Link `TernTest::TernTest`. To keep the command line options, call
@@ -196,6 +205,7 @@
  *
  * @section terntest_guide_running_page_limits Limits
  * - There is no time limit for a test.
- * - A crash or `std::abort()` ends the program. There is no report then.
+ * - A crash or `std::abort()` ends the program. There is no text summary then, and the JUnit file only
+ *   says that the run did not finish.
  * - Tests do not run in parallel.
  */

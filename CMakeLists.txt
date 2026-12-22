@@ -1,3 +1,8 @@
+# The caller's choice for CMP0224 (ctest --repeat with fixtures), which cmake_minimum_required() resets
+if(POLICY CMP0224)
+    cmake_policy(GET CMP0224 _tern_cmp0224)
+endif()
+
 cmake_minimum_required(VERSION 3.21)
 
 include(cmake/version.cmake)
@@ -60,6 +65,10 @@ add_library(TernTestMain STATIC source/Tern.cpp)
 add_library(TernTest::Main ALIAS TernTestMain)
 target_link_libraries(TernTestMain PUBLIC TernTest)
 
+# the functions keep the policies which are set here
+if(_tern_cmp0224)
+    cmake_policy(SET CMP0224 ${_tern_cmp0224})
+endif()
 include(cmake/TernAddTest.cmake)
 
 if(PROJECT_IS_TOP_LEVEL AND NOT MSVC)

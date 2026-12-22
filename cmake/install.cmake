@@ -3,7 +3,7 @@
 #   include/TernTest-4.5/            headers
 #   lib/libTernTest.so.4.4.7         shared library (BUILD_SHARED_LIBS=ON)
 #   lib/TernTest-4.5/                static libraries
-#   lib/cmake/TernTest-4.5/          files for find_package() and tern_add_test()
+#   lib/cmake/TernTest-4.5/          files for find_package(), tern_add_test() and tern_merge_reports()
 #
 # The zsh completion is the one exception. zsh loads one file with this name, so all versions share it and the
 # version which was installed last wins:
@@ -39,6 +39,7 @@ write_basic_package_version_file(
 install(FILES
     ${PROJECT_SOURCE_DIR}/cmake/TernTestConfig.cmake
     ${PROJECT_SOURCE_DIR}/cmake/TernAddTest.cmake
+    ${PROJECT_SOURCE_DIR}/cmake/TernMergeReports.cmake
     ${PROJECT_BINARY_DIR}/TernTestConfigVersion.cmake
     DESTINATION ${_cmake_dir}
 )

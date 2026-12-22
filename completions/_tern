@@ -27,7 +27,7 @@ fi
 _arguments \
     '*--filter=[run only tests that match the pattern]:pattern:_tern_tests' \
     '--list[print the test names and do not run them]' \
-    '--junit=[also write a JUnit XML report]:file:_files' \
+    '*--junit=[also write a JUnit XML report]:file:_files' \
     '(-v --verbose)'{-v,--verbose}'[also list passed tests and times]' \
     '--color=[color the report]:when:(auto always never)' \
     '--progress[show the current test in the last row]' \

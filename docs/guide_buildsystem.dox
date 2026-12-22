@@ -53,6 +53,54 @@
  * - The suffix `.tern` is part of the file name only, not of the target or test name.
  * - The function is optional. With `add_test()`, the tests run too, but there is no completion.
  *
+ * @section terntest_guide_buildsystem_page_merge One Report for All Test Programs
+ * Each test program writes its own JUnit file. `tern_merge_reports()` puts the results of a CTest run
+ * into one file:
+ *
+ * @code{.cmake}
+ * enable_testing()
+ * tern_merge_reports(OUTPUT report.xml)
+ *
+ * tern_add_test(NAME Door COMMAND door_tests)
+ * tern_add_test(NAME slow COMMAND slow_tests)
+ * @endcode
+ *
+ * After `ctest`, the build directory contains `report.xml`.
+ *
+ * - Call it before `tern_add_test()`, in the same directory or in a directory above. It covers the
+ *   tests which `tern_add_test()` adds in this directory and below. A relative `OUTPUT` is below the
+ *   current binary directory. Call it only once in a directory.
+ * - In the file, the names of the suites and classes start with the CTest test name, for example
+ *   `Door.math`. So two programs can have collections with the same name.
+ * - A program which crashes in a test, or which CTest stops after a timeout, shows as an `error`.
+ * - A test which did not run shows as `skipped`.
+ * - `--junit` in the arguments of a test still writes the file of that test.
+ * - The function adds two CTest tests, `tern_reports_clean` and `tern_reports_merge`, which CTest runs
+ *   before and after your tests. From the second report of a project on, their names have a number at the
+ *   end, like `tern_reports_merge_2`.
+ *
+ * Limits:
+ * - A program which fails before its first test shows as `skipped`: it was not built, it crashes before
+ *   `main()`, or its arguments are wrong. Let your CI also check the exit code of `ctest`.
+ * - `ctest --stop-on-failure` can end the run before the reports are merged. There is no merged file then.
+ * - Only programs which `tern_add_test()` adds are in the file, not other tests of CTest.
+ * - The program must call runMain(). CTest runs it with `--junit <file>` in front of your arguments. A
+ *   program which does not write this file shows as `skipped`.
+ * - CTest orders tests by their names. With a merged report, `tern_add_test()` does not accept a name
+ *   twice, also in different directories. Do not use such a name for an other test with `add_test()`
+ *   either, this is not checked and the file can then be written too early.
+ * - The report uses a CTest fixture. `set_tests_properties(<test> PROPERTIES FIXTURES_REQUIRED <fixture>)`
+ *   replaces it, and the test is then not handled correctly. Add your own fixture with
+ *   `set_property(TEST <test> APPEND PROPERTY FIXTURES_REQUIRED <fixture>)`.
+ * - `ctest -R` and `ctest --rerun-failed` run some tests only. The others are `skipped` in the file. If
+ *   CTest runs none of the tests of a report, the file stays as it is.
+ * - With CMake 4.5 or newer, `ctest --repeat` can stop with an error if a test also requires a fixture of
+ *   your own. If CTest reports conflicting `FIXTURE_REPEAT_MODE` values, set
+ *   the mode in the directory of the `tern_merge_reports()` call:
+ *   `set_property(TEST tern_reports_clean PROPERTY FIXTURE_REPEAT_MODE AROUND_EACH_REPEAT)`
+ * - With `AROUND_EACH_REPEAT`, which is also the mode of projects for CMake 4.5 or newer, CTest repeats all
+ *   tests of a report together. One test which fails then repeats all of them.
+ *
  * @section terntest_guide_buildsystem_page_get Get the Package
  * | Way | Use it if | CMake |
  * |---|---|---|
@@ -107,7 +155,7 @@
  * | `lib/libTernTest.so.4.4` | Link that programs load. |
  * | `lib/libTernTest.so` | Link to the version that was installed last. |
  * | `lib/TernTest-4.5/` | The static libraries. |
- * | `lib/cmake/TernTest-4.5/` | The files for `find_package()` and `tern_add_test()`. |
+ * | `lib/cmake/TernTest-4.5/` | The files for `find_package()`, `tern_add_test()` and `tern_merge_reports()`. |
  * | `share/zsh/site-functions/_tern` | The zsh completion. All versions share this file. |
  *
  * @section terntest_guide_buildsystem_page_zsh Set Up the Zsh Completion

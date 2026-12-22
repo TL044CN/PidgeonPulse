@@ -17,10 +17,17 @@ run(${CMAKE_COMMAND} --install ${WORK_DIR}/library --config Release --prefix ${W
 
 file(COPY ${SOURCE_DIR}/examples/installed/CMakeLists.txt ${SOURCE_DIR}/examples/quickstart/tests.cpp
      DESTINATION ${WORK_DIR}/project)
+# the project also asks for one merged report
+file(READ ${WORK_DIR}/project/CMakeLists.txt lists)
+string(REPLACE "enable_testing()\n" "enable_testing()\ntern_merge_reports(OUTPUT report.xml)\n" lists "${lists}")
+file(WRITE ${WORK_DIR}/project/CMakeLists.txt "${lists}")
 run(${CMAKE_COMMAND} -S ${WORK_DIR}/project -B ${WORK_DIR}/build ${toolchain}
     -DCMAKE_PREFIX_PATH=${WORK_DIR}/prefix -DTERN_VERSION=${VERSION})
 run(${CMAKE_COMMAND} --build ${WORK_DIR}/build --config Release)
 run(${CMAKE_CTEST_COMMAND} --test-dir ${WORK_DIR}/build -C Release --output-on-failure)
+if(NOT EXISTS ${WORK_DIR}/build/report.xml)
+    message(FATAL_ERROR "tern_merge_reports() of the package did not write the report")
+endif()
 
 # tern_add_test() of the package gives the program its name, and the completion is installed
 file(GLOB_RECURSE programs ${WORK_DIR}/build/my_tests.tern ${WORK_DIR}/build/my_tests.tern.exe)

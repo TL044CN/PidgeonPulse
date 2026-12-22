@@ -657,3 +657,102 @@ TEST_CASE("the report which runs live is the report which generateReport makes",
 
     CHECK(live.generateReport({.verbose = true}) == streamed.str());
 }
+
+namespace {
+
+std::string readFile(const std::filesystem::path& file) {
+    std::stringstream content;
+    content << std::ifstream(file, std::ios::binary).rdbuf();
+    return content.str();
+}
+
+} // namespace
+
+TEST_CASE("every --junit option writes its file", "[runner]") {
+    static Probe probe("works");
+    auto& collection = TestController::addTestCollection("files");
+    if (collection.selectedTests().empty()) collection.addTest(&probe);
+
+    const auto directory = std::filesystem::temp_directory_path() / "tern_two_reports";
+    std::filesystem::remove_all(directory);
+    const auto first = directory / "first.xml";
+    const auto second = directory / "nested" / "second.xml";
+    const std::string firstArgument = "--junit=" + first.string();
+    const std::string secondPath = second.string();
+    const char* arguments[] = {"tests", "--filter", "files.*", firstArgument.c_str(), "--junit", secondPath.c_str()};
+    std::ostringstream out;
+    std::ostringstream err;
+
+    CHECK(Tern::runMain(6, arguments, out, err) == 0);
+    CHECK(readFile(first).find("<testcase classname=\"files\" name=\"works\"") != std::string::npos);
+    CHECK(readFile(first) == readFile(second));
+    std::filesystem::remove_all(directory);
+    TestController::setFilter({});
+}
+
+TEST_CASE("the JUnit file shows an error until the run is done", "[runner]") {
+    static std::filesystem::path file;
+    static std::string during;
+    static Probe probe("reads");
+    probe.onRun = [](Probe&) { during = readFile(file); };
+    auto& collection = TestController::addTestCollection("unfinished");
+    if (collection.selectedTests().empty()) collection.addTest(&probe);
+
+    file = std::filesystem::temp_directory_path() / "tern_unfinished_report.xml";
+    const std::string path = file.string();
+    const char* arguments[] = {"tests", "--filter", "unfinished.*", "--junit", path.c_str()};
+    std::ostringstream out;
+    std::ostringstream err;
+
+    CHECK(Tern::runMain(5, arguments, out, err) == 0);
+    CHECK(during.find("tests=\"1\" failures=\"0\" errors=\"1\"") != std::string::npos);
+    CHECK(during.find("<error message=\"the run did not finish\">") != std::string::npos);
+    CHECK(during.ends_with("</testsuites>\n"));
+    const std::string after = readFile(file);
+    CHECK(after.find("<error") == std::string::npos);
+    CHECK(after.find("name=\"reads\"") != std::string::npos);
+    std::filesystem::remove(file);
+    TestController::setFilter({});
+}
+
+TEST_CASE("a run without tests writes no unfinished report", "[runner]") {
+    const auto file = std::filesystem::temp_directory_path() / "tern_no_report.xml";
+    std::filesystem::remove(file);
+    const std::string path = file.string();
+    std::ostringstream out;
+    std::ostringstream err;
+
+    const char* listing[] = {"tests", "--list", "--junit", path.c_str()};
+    CHECK(Tern::runMain(4, listing, out, err) == 0);
+    CHECK_FALSE(std::filesystem::exists(file));
+
+    const char* nothing[] = {"tests", "--filter", "no.such.test", "--junit", path.c_str()};
+    CHECK(Tern::runMain(5, nothing, out, err) == 2);
+    CHECK_FALSE(std::filesystem::exists(file));
+    TestController::setFilter({});
+}
+
+TEST_CASE("a relative --junit path stays where the program started", "[runner]") {
+    const auto start = std::filesystem::current_path();
+    const auto directory = std::filesystem::temp_directory_path() / "tern_junit_relative_test";
+    std::filesystem::remove_all(directory);
+    std::filesystem::create_directories(directory / "elsewhere");
+    std::filesystem::current_path(directory);
+    static Probe probe("moves");
+    probe.onRun = [](Probe&) { std::filesystem::current_path("elsewhere"); };
+    auto& collection = TestController::addTestCollection("relative");
+    if (collection.selectedTests().empty()) collection.addTest(&probe);
+
+    const char* arguments[] = {"tests", "--filter", "relative.*", "--junit", "report.xml"};
+    std::ostringstream out;
+    std::ostringstream err;
+    CHECK(Tern::runMain(5, arguments, out, err) == 0);
+    std::filesystem::current_path(start);
+    TestController::setFilter({});
+
+    const std::string report = readFile(directory / "report.xml");
+    CHECK(report.find("name=\"moves\"") != std::string::npos);
+    CHECK(report.find("<error") == std::string::npos);
+    CHECK_FALSE(std::filesystem::exists(directory / "elsewhere" / "report.xml"));
+    std::filesystem::remove_all(directory);
+}

@@ -1,0 +1,5 @@
+if(EXISTS "/home/shodan/Documents/Projects/TernTest/time/tests/TernTest_tests-b12d07c_tests.cmake")
+  include("/home/shodan/Documents/Projects/TernTest/time/tests/TernTest_tests-b12d07c_tests.cmake")
+else()
+  add_test(TernTest_tests_NOT_BUILT-b12d07c TernTest_tests_NOT_BUILT-b12d07c)
+endif()

@@ -73,6 +73,10 @@ XmlElement testCase(const Testable& test, const std::string& collection, Totals&
     return element;
 }
 
+std::string document(const XmlElement& root) {
+    return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + root.toString();
+}
+
 } // namespace
 
 std::vector<std::string> describeFailure(const Testable::FailInfo& failInfo) {
@@ -143,7 +147,31 @@ std::string junitReport(const std::vector<std::unique_ptr<TestCollection>>& coll
     for (auto& suite : suites) {
         root.addChild(std::move(suite));
     }
-    return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + root.toString();
+    return document(root);
+}
+
+std::string unfinishedReport() {
+    const Totals totals{.tests = 1, .errors = 1};
+
+    XmlElement error("error");
+    error.setAttribute("message", "the run did not finish");
+    error.setText("The program ended before all tests ran, for example by a crash, a timeout or std::exit().\n");
+    XmlElement element("testcase");
+    element.setAttribute("classname", "TernTest");
+    element.setAttribute("name", "unfinishedRun");
+    element.setAttribute("time", seconds(0));
+    element.addChild(std::move(error));
+
+    XmlElement suite("testsuite");
+    suite.setAttribute("name", "TernTest");
+    totals.addTo(suite);
+    suite.addChild(std::move(element));
+
+    XmlElement root("testsuites");
+    root.setAttribute("name", "TernTest");
+    totals.addTo(root);
+    root.addChild(std::move(suite));
+    return document(root);
 }
 
 } // namespace Tern::detail

@@ -42,3 +42,14 @@ endif()
 # The test name and the arguments of tern_add_test() do not have to match the target
 tern_add_test(NAME TernTest_main_verbose COMMAND TernTest_main_passing --verbose)
 set_tests_properties(TernTest_main_verbose PROPERTIES PASS_REGULAR_EXPRESSION "Numbers")
+
+# One JUnit report for several test programs: the script which merges, and a project which uses it
+add_test(NAME merge_script
+    COMMAND ${CMAKE_COMMAND} -DSCRIPT=${PROJECT_SOURCE_DIR}/cmake/TernMergeReports.cmake
+            -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/merge_script -P ${CMAKE_CURRENT_SOURCE_DIR}/check_merge_script.cmake
+)
+add_test(NAME merge_reports
+    COMMAND ${CMAKE_COMMAND} -DSOURCE_DIR=${PROJECT_SOURCE_DIR} -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/merge_reports
+            -DGENERATOR=${CMAKE_GENERATOR} -DCOMPILER=${CMAKE_CXX_COMPILER} "-DFLAGS=${CMAKE_CXX_FLAGS}"
+            "-DLINKER_FLAGS=${CMAKE_EXE_LINKER_FLAGS}" -P ${CMAKE_CURRENT_SOURCE_DIR}/check_merge_reports.cmake
+)

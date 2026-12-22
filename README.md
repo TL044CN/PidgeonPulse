@@ -67,6 +67,9 @@ ctest --test-dir build --output-on-failure
 `tern_add_test()` takes the arguments of `add_test()`. It adds the CTest test `my_tests` and
 names the program `build/my_tests.tern`. The build system guide describes the function.
 
+For one JUnit XML report of all test programs, call `tern_merge_reports(OUTPUT report.xml)` before
+`tern_add_test()`. `ctest` then writes `build/report.xml`.
+
 ## Command Line
 
 ```sh

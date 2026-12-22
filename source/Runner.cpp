@@ -1,6 +1,7 @@
 #include "Runner.hpp"
 
 #include "ProgressBar.hpp"
+#include "Report.hpp"
 #include "TestController.hpp"
 #include "Version.hpp"
 
@@ -35,7 +36,7 @@ constexpr std::string_view cUsage = R"(Options:
   --filter <pattern>  Run only tests whose "collection.name" matches. * stands for any text,
                       ? for one character. Give the option again to add a pattern.
   --list              Print the names of the tests and do not run them.
-  --junit <file>      Also write a JUnit XML report to the file.
+  --junit <file>      Also write a JUnit XML report to the file. Give the option again for more files.
   -v, --verbose       Also list passed tests, and show how long the tests took.
   --color <when>      Color the report: auto (default), always or never. auto colors only
                       in a terminal, and not if NO_COLOR is set or TERM is "dumb".
@@ -48,7 +49,7 @@ constexpr std::string_view cUsage = R"(Options:
 
 struct Options {
     std::vector<std::string> filter;
-    std::string junitFile;
+    std::vector<std::string> junitFiles;
     Color color = Color::automatic;
     bool verbose = false;
     bool progress = false;
@@ -91,7 +92,10 @@ std::optional<Options> parse(int argc, const char* const* argv, std::ostream& er
                     return std::nullopt;
                 }
             } else {
-                options.junitFile = value;
+                // a test can change the working directory before the report is written
+                std::error_code failed;
+                const auto absolute = std::filesystem::absolute(value, failed);
+                options.junitFiles.push_back(failed ? value : absolute.string());
             }
         } else if (argument == "-v" || argument == "--verbose") {
             options.verbose = true;
@@ -162,6 +166,20 @@ bool writeFile(const std::filesystem::path& file, const std::string& content) {
     return !stream.fail();
 }
 
+/**
+ * @brief Write the report of an unfinished run, which stays if the program ends before the tests are done
+ *
+ * Only a file is written. Text in a pipe or in /dev/stdout cannot be replaced by the real report later.
+ * A failure is ignored here, writing the real report reports it.
+ */
+void writeUnfinishedReport(const std::filesystem::path& file) {
+    std::error_code ignored;
+    const auto type = std::filesystem::symlink_status(file, ignored).type();
+    if (type == std::filesystem::file_type::regular || type == std::filesystem::file_type::not_found) {
+        writeFile(file, detail::unfinishedReport());
+    }
+}
+
 } // namespace
 
 int runMain(int argc, const char* const* argv, std::ostream& out, std::ostream& err) {
@@ -179,7 +197,11 @@ int runMain(int argc, const char* const* argv, std::ostream& out, std::ostream& 
         return cPassed;
     }
 
-    if (!options->list && !options->junitFile.empty()) removeOldReport(options->junitFile);
+    if (!options->list) {
+        for (const auto& file : options->junitFiles) {
+            removeOldReport(file);
+        }
+    }
 
     TestController::setFilter(options->filter);
     const auto names = TestController::selectedTestNames();
@@ -194,6 +216,10 @@ int runMain(int argc, const char* const* argv, std::ostream& out, std::ostream& 
         return cPassed;
     }
 
+    for (const auto& file : options->junitFiles) {
+        writeUnfinishedReport(file);
+    }
+
     const ReportOptions report{.verbose = options->verbose, .color = useColor(*options, out)};
     if (options->simple) {
         // plain text for pipes and logs: the whole report at the end
@@ -204,10 +230,16 @@ int runMain(int argc, const char* const* argv, std::ostream& out, std::ostream& 
         TestController::runAndReport(out, report);
     }
 
-    if (!options->junitFile.empty() && !writeFile(options->junitFile, TestController::generateJUnitReport())) {
-        err << "Cannot write the JUnit report: " << options->junitFile << "\n";
-        return cError;
+    bool written = true;
+    if (!options->junitFiles.empty()) {
+        const std::string junit = TestController::generateJUnitReport();
+        for (const auto& file : options->junitFiles) {
+            if (writeFile(file, junit)) continue;
+            err << "Cannot write the JUnit report: " << file << "\n";
+            written = false;
+        }
     }
+    if (!written) return cError;
     return TestController::failedCount() == 0 ? cPassed : cFailed;
 }
 

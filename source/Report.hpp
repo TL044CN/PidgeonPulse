@@ -44,4 +44,9 @@ std::string milliseconds(double seconds);
  */
 std::string junitReport(const std::vector<std::unique_ptr<TestCollection>>& collections);
 
+/**
+ * @brief Make the JUnit XML document of a run which did not finish: one test case with an error
+ */
+std::string unfinishedReport();
+
 } // namespace Tern::detail
