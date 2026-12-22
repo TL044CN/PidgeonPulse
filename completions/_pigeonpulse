@@ -1,0 +1,36 @@
+#compdef -P *.pigeon
+
+# zsh completion for the test programs of PigeonPulse. pigeon_pulse_add_test() names them <target>.pigeon.
+
+_pigeonpulse_tests() {
+    local output
+    local -a names
+    # expand a leading ~ in the path, but take characters like ( and * as they are
+    setopt localoptions noglob
+    # ask the program itself for its test names, and offer nothing if it fails
+    output="$(${~prog} --list </dev/null 2>/dev/null)" || return 1
+    names=(${(f)output})
+    compadd "$@" -a names
+}
+
+local prog=${(Q)words[1]}
+
+# no other completion for this word, it could run the program again for the same Tab
+_compskip=all
+
+# the file of a redirection, like > file
+if [[ $compstate[context] == redirect ]]; then
+    _files
+    return
+fi
+
+_arguments \
+    '*--filter=[run only tests that match the pattern]:pattern:_pigeonpulse_tests' \
+    '--list[print the test names and do not run them]' \
+    '--junit=[also write a JUnit XML report]:file:_files' \
+    '(-v --verbose)'{-v,--verbose}'[also list passed tests and times]' \
+    '--color=[color the report]:when:(auto always never)' \
+    '--progress[show the current test in the last row]' \
+    '--simple[plain text for pipes and logs]' \
+    '(- *)--version[print the version of PigeonPulse]' \
+    '(- *)--help[print the options]'

@@ -13,7 +13,6 @@ endif()
 add_executable(PigeonPulse_tests test_pigeon_pulse.cpp)
 target_link_libraries(PigeonPulse_tests PRIVATE PigeonPulse Catch2::Catch2WithMain)
 target_include_directories(PigeonPulse_tests PRIVATE ${PROJECT_SOURCE_DIR}/source)
-# The macros and templates of the library must not cause warnings in the code which uses them
 if(NOT MSVC)
     target_compile_options(PigeonPulse_tests PRIVATE -Wall -Wextra -Werror)
 endif()
@@ -21,10 +20,19 @@ endif()
 include(Catch)
 catch_discover_tests(PigeonPulse_tests)
 
-# PigeonPulse::Main has to report the result through its exit code
 foreach(outcome passing failing)
-    add_executable(PigeonPulse_main_${outcome} main_${outcome}.cpp)
-    target_link_libraries(PigeonPulse_main_${outcome} PRIVATE PigeonPulse::Main)
-    add_test(NAME PigeonPulse_main_${outcome} COMMAND PigeonPulse_main_${outcome})
+    pigeon_pulse_add_test(PigeonPulse_main_${outcome} main_${outcome}.cpp)
 endforeach()
 set_tests_properties(PigeonPulse_main_failing PROPERTIES WILL_FAIL TRUE)
+
+# The zsh completion, in an interactive zsh. Exit code 77 means that this zsh cannot run the test.
+find_program(PIGEON_PULSE_ZSH zsh)
+add_test(NAME zsh_completion
+    COMMAND ${PIGEON_PULSE_ZSH} -f ${CMAKE_CURRENT_SOURCE_DIR}/check_zsh_completion.zsh
+            $<TARGET_FILE:PigeonPulse_main_passing> ${PROJECT_SOURCE_DIR}/completions
+            ${CMAKE_CURRENT_BINARY_DIR}/zsh_completion
+)
+set_tests_properties(zsh_completion PROPERTIES SKIP_RETURN_CODE 77)
+if(NOT PIGEON_PULSE_ZSH)
+    set_tests_properties(zsh_completion PROPERTIES DISABLED TRUE)
+endif()

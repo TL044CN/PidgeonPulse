@@ -1,9 +1,14 @@
 # Install rules. Each MAJOR.MINOR version has its own directories, so that versions can be installed side by side:
 #
-#   include/PigeonPulse-4.3/            headers
-#   lib/libPigeonPulse.so.4.3.7         shared library (BUILD_SHARED_LIBS=ON)
-#   lib/PigeonPulse-4.3/                static libraries
-#   lib/cmake/PigeonPulse-4.3/          files for find_package()
+#   include/PigeonPulse-4.4/            headers
+#   lib/libPigeonPulse.so.4.4.7         shared library (BUILD_SHARED_LIBS=ON)
+#   lib/PigeonPulse-4.4/                static libraries
+#   lib/cmake/PigeonPulse-4.4/          files for find_package() and pigeon_pulse_add_test()
+#
+# The zsh completion is the one exception. zsh loads one file with this name, so all versions share it and the
+# version which was installed last wins:
+#
+#   share/zsh/site-functions/_pigeonpulse
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
@@ -22,9 +27,8 @@ install(TARGETS PigeonPulse PigeonPulseMain
 )
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/ DESTINATION ${_include_dir})
 
-# There are no dependencies, so the exported targets are the whole package configuration
 install(EXPORT PigeonPulseTargets
-    FILE PigeonPulseConfig.cmake
+    FILE PigeonPulseTargets.cmake
     NAMESPACE PigeonPulse::
     DESTINATION ${_cmake_dir}
 )
@@ -32,4 +36,11 @@ write_basic_package_version_file(
     ${PROJECT_BINARY_DIR}/PigeonPulseConfigVersion.cmake
     COMPATIBILITY SameMinorVersion
 )
-install(FILES ${PROJECT_BINARY_DIR}/PigeonPulseConfigVersion.cmake DESTINATION ${_cmake_dir})
+install(FILES
+    ${PROJECT_SOURCE_DIR}/cmake/PigeonPulseConfig.cmake
+    ${PROJECT_SOURCE_DIR}/cmake/PigeonPulseAddTest.cmake
+    ${PROJECT_BINARY_DIR}/PigeonPulseConfigVersion.cmake
+    DESTINATION ${_cmake_dir}
+)
+
+install(FILES ${PROJECT_SOURCE_DIR}/completions/_pigeonpulse DESTINATION ${CMAKE_INSTALL_DATADIR}/zsh/site-functions)

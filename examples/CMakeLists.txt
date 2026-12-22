@@ -9,9 +9,7 @@ add_executable(PigeonPulse_example_custom_main custom_main.cpp)
 target_link_libraries(PigeonPulse_example_custom_main PRIVATE PigeonPulse::PigeonPulse)
 add_test(NAME example_custom_main COMMAND PigeonPulse_example_custom_main)
 
-add_executable(PigeonPulse_example_runner_main runner_main.cpp)
-target_link_libraries(PigeonPulse_example_runner_main PRIVATE PigeonPulse::PigeonPulse)
-add_test(NAME example_runner_main COMMAND PigeonPulse_example_runner_main --filter service.*)
+pigeon_pulse_add_test(PigeonPulse_example_runner_main runner_main.cpp OWN_MAIN ARGS --filter service.*)
 
 # The report in the guide has to be the report which this program prints
 add_executable(PigeonPulse_example_failing failing.cpp)

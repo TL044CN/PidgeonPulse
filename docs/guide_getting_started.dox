@@ -21,14 +21,19 @@ my_project/
  * @include fetch/CMakeLists.txt
  *
  * `FetchContent_MakeAvailable()` does these steps:
- * -# It calls `find_package(PigeonPulse 4.3 CONFIG)`. It uses an installed version 4.3 if it finds one.
- * -# If it finds none, it downloads the tag `v4.3` from GitHub and builds it with your project.
+ * -# It calls `find_package(PigeonPulse 4.4 CONFIG)`. It uses an installed version 4.4 if it finds one.
+ * -# If it finds none, it downloads the tag `v4.4` from GitHub and builds it with your project.
  *
  * Both ways give you the same targets, so the rest of the file does not change.
  *
- * - Keep the two version numbers equal: `GIT_TAG v4.3` and `FIND_PACKAGE_ARGS 4.3`. The tag has a `v`, the version does not.
+ * - Keep the two version numbers equal: `GIT_TAG v4.4` and `FIND_PACKAGE_ARGS 4.4`. The tag has a `v`, the version does not.
  * - `FIND_PACKAGE_ARGS` must be the last argument of `FetchContent_Declare()`.
  * - A downloaded PigeonPulse does not build its tests or documentation, and it installs nothing.
+ *
+ * `pigeon_pulse_add_test(my_tests tests.cpp)` builds the program `my_tests.pigeon`, links
+ * `PigeonPulse::Main` to it and adds the CTest test `my_tests`. The function exists since PigeonPulse
+ * 4.4.1. If CMake reports `Unknown CMake command "pigeon_pulse_add_test"`, the PigeonPulse in use is
+ * older. See [Add a Test Program](@ref pigeonpulse_guide_buildsystem_page_add_test).
  *
  * For other ways, see [Get the Package](@ref pigeonpulse_guide_buildsystem_page_get).
  *
@@ -44,5 +49,8 @@ my_project/
  * ctest --test-dir build --output-on-failure
  * @endcode
  *
- * To see the report, start the program: `./build/my_tests`.
+ * To see the report, start the program: `./build/my_tests.pigeon`.
+ *
+ * In zsh, Tab can complete the options and the test names of this program. See
+ * [Zsh Completion](@ref pigeonpulse_guide_running_page_completion).
  */

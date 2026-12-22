@@ -22,10 +22,20 @@ run(${CMAKE_COMMAND} -S ${WORK_DIR}/project -B ${WORK_DIR}/build ${toolchain}
 run(${CMAKE_COMMAND} --build ${WORK_DIR}/build --config Release)
 run(${CMAKE_CTEST_COMMAND} --test-dir ${WORK_DIR}/build -C Release --output-on-failure)
 
+# pigeon_pulse_add_test() of the package gives the program its name, and the completion is installed
+file(GLOB_RECURSE programs ${WORK_DIR}/build/my_tests.pigeon ${WORK_DIR}/build/my_tests.pigeon.exe)
+if(NOT programs)
+    message(FATAL_ERROR "my_tests.pigeon was not built")
+endif()
+file(GLOB_RECURSE completions ${WORK_DIR}/prefix/*/zsh/site-functions/_pigeonpulse)
+if(NOT completions)
+    message(FATAL_ERROR "The zsh completion was not installed")
+endif()
+
 # The FetchContent example has to take the installed package. It asks for one certain version, so put in the
 # version which is being tested.
 file(READ ${SOURCE_DIR}/examples/fetch/CMakeLists.txt fetch_lists)
-string(REPLACE "FIND_PACKAGE_ARGS 4.3" "FIND_PACKAGE_ARGS ${VERSION}" fetch_lists "${fetch_lists}")
+string(REGEX REPLACE "FIND_PACKAGE_ARGS [0-9]+\\.[0-9]+" "FIND_PACKAGE_ARGS ${VERSION}" fetch_lists "${fetch_lists}")
 file(WRITE ${WORK_DIR}/fetch/CMakeLists.txt "${fetch_lists}")
 file(COPY ${SOURCE_DIR}/examples/quickstart/tests.cpp DESTINATION ${WORK_DIR}/fetch)
 

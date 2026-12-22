@@ -15,6 +15,41 @@
  *
  * See [Getting Started](@ref pigeonpulse_guide_getting_started_page) for a complete project.
  *
+ * @section pigeonpulse_guide_buildsystem_page_add_test Add a Test Program
+ * `pigeon_pulse_add_test()` makes a test program and its CTest test. It exists since PigeonPulse
+ * 4.4.1. `find_package()`, `FetchContent` and `add_subdirectory()` give you the function. You do not
+ * need an `include()`.
+ *
+ * @code{.cmake}
+ * pigeon_pulse_add_test(<target> <source>... [OWN_MAIN] [ARGS <arg>...])
+ * @endcode
+ *
+ * | Argument | Effect |
+ * |---|---|
+ * | `<target>` | The name of the executable target and of the CTest test. The file of the program is `<target>.pigeon`, on Windows `<target>.pigeon.exe`. |
+ * | `<source>...` | The source files. |
+ * | `OWN_MAIN` | Your sources have a `main()`. The function links `PigeonPulse::PigeonPulse` instead of `PigeonPulse::Main`. This `main()` must [call runMain()](@ref pigeonpulse_guide_running_page_own). |
+ * | `ARGS <arg>...` | CTest runs the program with these arguments. |
+ *
+ * This example makes two test programs:
+ *
+ * @code{.cmake}
+ * enable_testing()
+ *
+ * pigeon_pulse_add_test(math_tests math_tests.cpp vector_tests.cpp)
+ * target_link_libraries(math_tests PRIVATE my_math)
+ *
+ * pigeon_pulse_add_test(slow_tests main.cpp slow_tests.cpp OWN_MAIN ARGS --filter slow.* --junit slow.xml)
+ * @endcode
+ *
+ * - Call `enable_testing()` yourself. Without it, CTest finds no tests.
+ * - `<target>` is a normal target. To link more libraries, use `target_link_libraries()` with the
+ *   keyword `PRIVATE`, `PUBLIC` or `INTERFACE`.
+ * - `<target>` is also a normal test, for example for `set_tests_properties()`.
+ * - The suffix `.pigeon` tells the [zsh completion](@ref pigeonpulse_guide_buildsystem_page_zsh) that
+ *   the program uses PigeonPulse. It is part of the file name only, not of the target or test name.
+ * - The function is optional. You can use `add_executable()` and `target_link_libraries()`.
+ *
  * @section pigeonpulse_guide_buildsystem_page_get Get the Package
  * | Way | Use it if | CMake |
  * |---|---|---|
@@ -59,17 +94,42 @@
  *   install command. You do not need `sudo` for a directory that you own.
  * - `PigeonPulse::Main` is always a static library.
  *
- * For version 4.3.7, these files are installed below the prefix. The name of the library directory
+ * For version 4.4.7, these files are installed below the prefix. The name of the library directory
  * depends on the system, for example `lib` or `lib64`.
  *
  * | Path | Contents |
  * |---|---|
- * | `include/PigeonPulse-4.3/` | The headers. |
- * | `lib/libPigeonPulse.so.4.3.7` | The shared library. |
- * | `lib/libPigeonPulse.so.4.3` | Link that programs load. |
+ * | `include/PigeonPulse-4.4/` | The headers. |
+ * | `lib/libPigeonPulse.so.4.4.7` | The shared library. |
+ * | `lib/libPigeonPulse.so.4.4` | Link that programs load. |
  * | `lib/libPigeonPulse.so` | Link to the version that was installed last. |
- * | `lib/PigeonPulse-4.3/` | The static libraries. |
- * | `lib/cmake/PigeonPulse-4.3/` | The files for `find_package()`. |
+ * | `lib/PigeonPulse-4.4/` | The static libraries. |
+ * | `lib/cmake/PigeonPulse-4.4/` | The files for `find_package()` and `pigeon_pulse_add_test()`. |
+ * | `share/zsh/site-functions/_pigeonpulse` | The zsh completion. All versions share this file. |
+ *
+ * @section pigeonpulse_guide_buildsystem_page_zsh Set Up the Zsh Completion
+ * zsh loads completions from the directories in `fpath`. After an install below `/usr` or
+ * `/usr/local`, zsh usually finds the file by itself. `~/.zshrc` has to run `compinit`, as
+ * shown below. Then start a new shell. If Tab completes nothing, your system does not search this
+ * directory, and you have to add it too.
+ *
+ * In the other cases, add the directory to `fpath` in `~/.zshrc`, before the line that runs
+ * `compinit`. Use the full path.
+ *
+ * | How you use PigeonPulse | Directory |
+ * |---|---|
+ * | Installed into your own prefix | `<prefix>/share/zsh/site-functions` |
+ * | `FetchContent` that downloads | `<sources>/completions`, where `<sources>` is for example `<build>/_deps/pigeonpulse-src` |
+ * | Git submodule | `<sources>/completions`, where `<sources>` is for example `<project>/vendor/PigeonPulse` |
+ *
+ * @code{.sh}
+ * fpath=($HOME/.local/share/zsh/site-functions $fpath)
+ * autoload -Uz compinit && compinit
+ * @endcode
+ *
+ * If your `~/.zshrc` already runs `compinit`, do not add the second line. Then start a new shell.
+ *
+ * See [Zsh Completion](@ref pigeonpulse_guide_running_page_completion) for what it completes.
  *
  * @section pigeonpulse_guide_buildsystem_page_find Use the Installed Library
  * @include installed/CMakeLists.txt
@@ -77,7 +137,7 @@
  * This needs an installed library. The source file is the same as in [Getting Started](@ref pigeonpulse_guide_getting_started_page).
  *
  * - If you installed into your own prefix, configure with `-DCMAKE_PREFIX_PATH=<directory>`.
- * - `find_package(PigeonPulse 4.3 CONFIG REQUIRED)` accepts only versions 4.3.x.
+ * - `find_package(PigeonPulse 4.4 CONFIG REQUIRED)` accepts only versions 4.4.x.
  * - If the system cannot load the shared library after an install, run `sudo ldconfig`.
  *   Some systems do not search `/usr/local/lib`. Add it to the loader configuration.
  *
@@ -86,12 +146,19 @@
  * version that you need in `find_package()`. A new PATCH version replaces the headers and the
  * CMake files of the same MAJOR.MINOR version.
  *
+ * The zsh completion is the exception. There is one file for all versions, and the version that was
+ * installed last wins.
+ *
  * @section pigeonpulse_guide_buildsystem_page_uninstall Uninstall
  * CMake writes each installed file to `build/install_manifest.txt`. Delete these files:
  *
  * @code{.sh}
  * sudo xargs -d '\n' rm -- < build/install_manifest.txt
  * @endcode
+ *
+ * The list contains the zsh completion, which all versions share. If you uninstall one version and
+ * keep a different one, the completion is gone. Run `sudo cmake --install` again in the build
+ * directory of the version that you keep.
  *
  * @section pigeonpulse_guide_buildsystem_page_options Options
  * | Option | Default | Effect |
@@ -113,6 +180,8 @@
  * @endcode
  *
  * The programs in `examples/` are the programs that these guides show. They are part of the tests.
+ * The test `zsh_completion` is disabled if zsh is not installed, and skipped if zsh cannot open a
+ * pseudo-terminal.
  *
  * @section pigeonpulse_guide_buildsystem_page_docs Build the Documentation
  * You need Doxygen. Graphviz is optional.

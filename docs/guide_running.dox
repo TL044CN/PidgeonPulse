@@ -9,7 +9,8 @@
  *
  * @section pigeonpulse_guide_running_page_main The Ready-Made main()
  * Link `PigeonPulse::Main`. The program runs all registered tests and prints the report to the
- * standard output.
+ * standard output. [pigeon_pulse_add_test()](@ref pigeonpulse_guide_buildsystem_page_add_test) links
+ * it for you and names the program `<target>.pigeon`.
  *
  * @section pigeonpulse_guide_running_page_options Command Line Options
  * | Option | Effect |
@@ -27,11 +28,36 @@
  * You can also write `--filter=<pattern>`, `--junit=<file>` and `--color=<when>`.
  *
  * @code{.sh}
- * ./my_tests --list
- * ./my_tests --filter 'math.*'
- * ./my_tests --filter 'math.addition' --filter '*parse*'
- * ./my_tests --junit reports/tests.xml
+ * ./my_tests.pigeon --list
+ * ./my_tests.pigeon --filter 'math.*'
+ * ./my_tests.pigeon --filter 'math.addition' --filter '*parse*'
+ * ./my_tests.pigeon --junit reports/tests.xml
  * @endcode
+ *
+ * @section pigeonpulse_guide_running_page_completion Zsh Completion
+ * In zsh, Tab completes the options of a test program, the values of `--color`, the file of `--junit`
+ * and the test names of `--filter`:
+ *
+ * @code{.sh}
+ * ./my_tests.pigeon --fil<Tab>             # --filter=
+ * ./my_tests.pigeon --filter <Tab>         # lists the test names
+ * ./my_tests.pigeon --filter=math.a<Tab>   # --filter=math.addition
+ * ./my_tests.pigeon --color=al<Tab>        # --color=always
+ * @endcode
+ *
+ * - First [set up the completion](@ref pigeonpulse_guide_buildsystem_page_zsh).
+ * - It works for programs whose name ends in `.pigeon`, as
+ *   [pigeon_pulse_add_test()](@ref pigeonpulse_guide_buildsystem_page_add_test) names them. Other
+ *   programs keep the completion of zsh.
+ * - To get the test names, Tab runs the program with `--list`. A program that fails offers no names.
+ *   Build the program again to see new tests.
+ * - There are no test names if you type the path of the program with a variable, like `$HOME`,
+ *   or in quotes.
+ *
+ * @warning Tab after `--filter` runs any program whose name ends in `.pigeon`. If it has its
+ * [own main()](@ref pigeonpulse_guide_running_page_own), this `main()` must call
+ * PigeonPulse::runMain(). A `main()` that does not handle `--list` does its usual work on such a Tab.
+ * Do not write to the standard output before `runMain()`, or these lines show as test names.
  *
  * @section pigeonpulse_guide_running_page_filter Filter Patterns
  * A pattern is compared with the full name of a test, which is `collection.name`.
@@ -109,7 +135,7 @@
  * comes after the last test, so that it is not mixed with your own output.
  *
  * @code{.sh}
- * ./my_tests --simple --verbose | grep "Test failed"
+ * ./my_tests.pigeon --simple --verbose | grep "Test failed"
  * @endcode
  *
  * @section pigeonpulse_guide_running_page_junit JUnit XML Report
@@ -141,6 +167,13 @@
  * PigeonPulse::runMain():
  *
  * @snippet runner_main.cpp main
+ *
+ * In CMake, give [pigeon_pulse_add_test()](@ref pigeonpulse_guide_buildsystem_page_add_test) the
+ * option `OWN_MAIN`:
+ *
+ * @code{.cmake}
+ * pigeon_pulse_add_test(my_tests main.cpp tests.cpp OWN_MAIN)
+ * @endcode
  *
  * To control the run yourself, use the PigeonPulse::TestController. This program runs one
  * collection:
